@@ -70,7 +70,7 @@ Se a rede local bloquear a conexão, inicie com `npx expo start --tunnel`.
 
 ## Gerar APK Android
 
-O perfil `preview` do EAS gera um APK instalável diretamente no aparelho. Esta versão é a **1.1.1** (`versionCode` Android **3**). O projeto já está vinculado ao EAS e o identificador Android é `com.agendapessoal.personalizada`; mantenha ambos estáveis para que futuras atualizações sejam reconhecidas como o mesmo aplicativo.
+O perfil `preview` do EAS gera um APK instalável diretamente no aparelho. Esta versão é a **1.1.2** (`versionCode` Android **4**). O projeto já está vinculado ao EAS e o identificador Android é `com.agendapessoal.personalizada`; mantenha ambos estáveis para que futuras atualizações sejam reconhecidas como o mesmo aplicativo.
 
 1. Abra o PowerShell na pasta do projeto e confirme que está conectado à sua conta Expo:
 
@@ -83,7 +83,7 @@ O perfil `preview` do EAS gera um APK instalável diretamente no aparelho. Esta 
 2. Gere o APK:
 
    ```powershell
-   npx eas-cli@latest build --platform android --profile preview
+   npx eas-cli@latest build --platform android --profile preview --wait
    ```
 
 3. Se solicitado, permita que o EAS gere e gerencie a chave de assinatura Android.
