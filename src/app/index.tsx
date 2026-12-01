@@ -1,3 +1,3 @@
-import { HomeScreen } from '../components/HomeScreen';
+import { TodoScreen } from '../components/TodoScreen';
 
-export default HomeScreen;
+export default TodoScreen;

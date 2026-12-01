@@ -3,13 +3,16 @@ import { router } from 'expo-router';
 import { CalendarScreen } from '../CalendarScreen';
 import { HomeScreen } from '../HomeScreen';
 import { PomodoroScreen } from '../PomodoroScreen';
+import { TodoScreen } from '../TodoScreen';
 import { useAppointments } from '../../providers/AppointmentsProvider';
 import { usePomodoro } from '../../providers/PomodoroProvider';
+import { useTodos } from '../../providers/TodosProvider';
 import { formatDateKey } from '../../lib/appointments';
 import { makeAppointment } from '../../test/fixtures';
 
 const mockUseAppointments = jest.mocked(useAppointments);
 const mockUsePomodoro = jest.mocked(usePomodoro);
+const mockUseTodos = jest.mocked(useTodos);
 
 const updateAppointmentOutcome = jest.fn().mockResolvedValue(undefined);
 const updateProductivitySettings = jest.fn().mockResolvedValue(undefined);
@@ -19,8 +22,24 @@ const deleteAppointment = jest.fn().mockResolvedValue(undefined);
 const startFocus = jest.fn();
 const toggleTimer = jest.fn();
 const resetTimer = jest.fn();
+const addTodo = jest.fn().mockResolvedValue(undefined);
+const toggleTodo = jest.fn().mockResolvedValue(undefined);
+const removeTodo = jest.fn().mockResolvedValue(undefined);
+const setSelectedDate = jest.fn();
+const reloadTodos = jest.fn();
 
 beforeEach(() => {
+  mockUseTodos.mockReturnValue({
+    todos: [],
+    selectedDate: formatDateKey(new Date()),
+    isLoading: false,
+    loadError: null,
+    setSelectedDate,
+    addTodo,
+    toggleTodo,
+    removeTodo,
+    reloadTodos,
+  });
   mockUseAppointments.mockReturnValue({
     appointments: [],
     isLoading: false,
@@ -43,6 +62,61 @@ beforeEach(() => {
     startFocus,
     toggleTimer,
     resetTimer,
+  });
+});
+
+describe('TodoScreen', () => {
+  it('adds a daily task and displays progress and the empty state', async () => {
+    await render(<TodoScreen />);
+
+    expect(screen.getByText('Tarefas do dia')).toBeTruthy();
+    expect(screen.getByText('Sua lista está livre')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Nova tarefa'), 'Ler 20 páginas');
+    await fireEvent.press(screen.getByRole('button', { name: 'Adicionar tarefa' }));
+
+    expect(addTodo).toHaveBeenCalledWith('Ler 20 páginas');
+    expect(screen.getByText('0 de 0 concluídas')).toBeTruthy();
+  });
+
+  it('marks a task complete, deletes it, and can navigate to another day', async () => {
+    mockUseTodos.mockReturnValue({
+      todos: [
+        {
+          id: 'todo-1',
+          title: 'Revisar anotações',
+          date: formatDateKey(new Date()),
+          isCompleted: false,
+          createdAt: 1,
+        },
+      ],
+      selectedDate: formatDateKey(new Date()),
+      isLoading: false,
+      loadError: null,
+      setSelectedDate,
+      addTodo,
+      toggleTodo,
+      removeTodo,
+      reloadTodos,
+    });
+    await render(<TodoScreen />);
+
+    await fireEvent.press(
+      screen.getByRole('checkbox', {
+        name: 'Marcar Revisar anotações como concluída',
+      }),
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Excluir tarefa Revisar anotações' }),
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Ver tarefas do dia anterior' }),
+    );
+
+    expect(toggleTodo).toHaveBeenCalledWith('todo-1', true);
+    expect(removeTodo).toHaveBeenCalledWith('todo-1');
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    expect(setSelectedDate).toHaveBeenCalledWith(formatDateKey(yesterday));
   });
 });
 

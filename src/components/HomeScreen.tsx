@@ -310,7 +310,7 @@ export function HomeScreen() {
             <Text style={styles.footerVersion}>MIRAI</Text>
           </View>
         </ScrollView>
-        <BottomNavigation activeTab="home" />
+        <BottomNavigation activeTab="todo" />
 
         <AppointmentOutcomeModal
           appointment={selectedAppointment}

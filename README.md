@@ -24,13 +24,20 @@ Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A 
 - O Pomodoro oferece sessões de foco de 25 minutos e pausas de 5 minutos. Use o ícone de timer em um compromisso para iniciar o foco vinculado a ele.
 - O efeito de vidro usa `expo-blur` e mantém o fundo escuro com detalhes verdes em todas as telas principais.
 
+## Tarefas diárias
+
+- A tela inicial substitui a antiga visão geral por uma lista de tarefas do dia.
+- Adicione tarefas, marque-as como concluídas ou exclua-as; o progresso é atualizado conforme você avança.
+- Use as setas para consultar tarefas de outros dias ou volte rapidamente para hoje.
+- As tarefas ficam salvas localmente em SQLite e continuam disponíveis ao reabrir o aplicativo.
+
 ## Estrutura
 
 - `src/app/` — rotas e telas.
 - `src/components/` — componentes de interface.
 - `src/styles/` — estilos isolados por tela.
 - `src/theme/` — tokens visuais compartilhados.
-- `src/providers/` e `src/lib/` — estado e acesso aos dados.
+- `src/providers/` e `src/lib/` — estado, acesso aos dados de compromissos e tarefas.
 - `src/**/__tests__/` — testes unitários de componentes e regras de negócio.
 
 ## Testes

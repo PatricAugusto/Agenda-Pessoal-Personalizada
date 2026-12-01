@@ -1,11 +1,11 @@
-import { CalendarDays, House, Timer } from 'lucide-react-native';
+import { CalendarDays, ListChecks, Timer } from 'lucide-react-native';
 import { Pressable, Text } from 'react-native';
 import { router } from 'expo-router';
 import { GlassSurface } from './GlassSurface';
 import { colors } from '../theme/colors';
 import { styles } from '../styles/navigation.styles';
 
-export type AppTab = 'home' | 'calendar' | 'pomodoro';
+export type AppTab = 'todo' | 'calendar' | 'pomodoro';
 
 export function BottomNavigation({ activeTab }: { activeTab: AppTab }) {
   return (
@@ -62,24 +62,24 @@ export function BottomNavigation({ activeTab }: { activeTab: AppTab }) {
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Visão geral"
-        accessibilityState={{ selected: activeTab === 'home' }}
+        accessibilityLabel="Tarefas"
+        accessibilityState={{ selected: activeTab === 'todo' }}
         onPress={() => router.navigate('/')}
         style={({ pressed }) => [
           styles.tab,
-          activeTab === 'home' && styles.activeTab,
+          activeTab === 'todo' && styles.activeTab,
           pressed && styles.pressed,
         ]}
       >
-        <House
-          color={activeTab === 'home' ? colors.green : colors.textMuted}
+        <ListChecks
+          color={activeTab === 'todo' ? colors.green : colors.textMuted}
           size={18}
         />
         <Text
           numberOfLines={1}
-          style={[styles.label, activeTab === 'home' && styles.activeLabel]}
+          style={[styles.label, activeTab === 'todo' && styles.activeLabel]}
         >
-          Visão geral
+          Tarefas
         </Text>
       </Pressable>
     </GlassSurface>

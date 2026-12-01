@@ -46,6 +46,10 @@ jest.mock('../providers/AppointmentsProvider', () => ({
   useAppointments: jest.fn(),
 }));
 
+jest.mock('../providers/TodosProvider', () => ({
+  useTodos: jest.fn(),
+}));
+
 jest.mock('../providers/PomodoroProvider', () => ({
   usePomodoro: jest.fn(),
   breakDurationSeconds: 5 * 60,

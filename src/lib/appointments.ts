@@ -28,7 +28,7 @@ export interface ProductivitySettings {
   maxMeetings: number;
 }
 
-const databaseVersion = 3;
+const databaseVersion = 4;
 
 export function formatDateKey(date: Date) {
   const year = date.getFullYear();
@@ -111,6 +111,22 @@ export async function initializeDatabase(db: SQLiteDatabase) {
         VALUES (1, 360, 3);
     `);
     currentVersion = 3;
+  }
+
+  if (currentVersion === 3) {
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS todos (
+        id TEXT PRIMARY KEY NOT NULL,
+        title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+        date TEXT NOT NULL,
+        is_completed INTEGER NOT NULL DEFAULT 0
+          CHECK (is_completed IN (0, 1)),
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS todos_date_created_idx
+        ON todos (date, is_completed, created_at);
+    `);
+    currentVersion = 4;
   }
 
   await db.execAsync(`PRAGMA user_version = ${currentVersion}`);
