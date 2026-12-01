@@ -34,14 +34,20 @@ beforeEach(() => {
   mockUsePomodoro.mockReturnValue({
     phase: 'focus',
     remainingSeconds: 25 * 60,
+    phaseDurationSeconds: 25 * 60,
     isRunning: false,
     endAt: null,
     completedFocusSessions: 0,
     target: null,
     lastCompletedPhase: null,
+    settings: { focusMinutes: 25, breakMinutes: 5 },
+    isSettingsLoading: false,
+    settingsError: null,
     startFocus: jest.fn(),
     toggleTimer: jest.fn(),
     resetTimer: jest.fn(),
+    updateSettings: jest.fn(),
+    reloadSettings: jest.fn(),
   });
 });
 
@@ -107,14 +113,20 @@ describe('SelectedDayAgenda', () => {
     mockUsePomodoro.mockReturnValue({
       phase: 'focus',
       remainingSeconds: 25 * 60,
+      phaseDurationSeconds: 25 * 60,
       isRunning: false,
       endAt: null,
       completedFocusSessions: 0,
       target: null,
       lastCompletedPhase: null,
+      settings: { focusMinutes: 25, breakMinutes: 5 },
+      isSettingsLoading: false,
+      settingsError: null,
       startFocus,
       toggleTimer: jest.fn(),
       resetTimer: jest.fn(),
+      updateSettings: jest.fn(),
+      reloadSettings: jest.fn(),
     });
     await render(
       <SelectedDayAgenda

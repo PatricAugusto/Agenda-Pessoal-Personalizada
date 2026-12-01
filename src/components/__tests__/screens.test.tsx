@@ -22,6 +22,8 @@ const deleteAppointment = jest.fn().mockResolvedValue(undefined);
 const startFocus = jest.fn();
 const toggleTimer = jest.fn();
 const resetTimer = jest.fn();
+const updatePomodoroSettings = jest.fn().mockResolvedValue(undefined);
+const reloadPomodoroSettings = jest.fn();
 const addTodo = jest.fn().mockResolvedValue(undefined);
 const toggleTodo = jest.fn().mockResolvedValue(undefined);
 const removeTodo = jest.fn().mockResolvedValue(undefined);
@@ -54,14 +56,20 @@ beforeEach(() => {
   mockUsePomodoro.mockReturnValue({
     phase: 'focus',
     remainingSeconds: 25 * 60,
+    phaseDurationSeconds: 25 * 60,
     isRunning: false,
     endAt: null,
     completedFocusSessions: 0,
     target: null,
     lastCompletedPhase: null,
+    settings: { focusMinutes: 25, breakMinutes: 5 },
+    isSettingsLoading: false,
+    settingsError: null,
     startFocus,
     toggleTimer,
     resetTimer,
+    updateSettings: updatePomodoroSettings,
+    reloadSettings: reloadPomodoroSettings,
   });
 });
 
@@ -195,10 +203,11 @@ describe('CalendarScreen', () => {
 });
 
 describe('PomodoroScreen', () => {
-  it('renders the timer and connects the focus and reset controls to the provider', async () => {
+  it('renders the configured timer and connects the focus and reset controls', async () => {
     await render(<PomodoroScreen />);
 
     expect(screen.getByLabelText('Tempo restante 25:00')).toBeTruthy();
+    expect(screen.getByText('CICLO DE FOCO · 25 MIN')).toBeTruthy();
     await fireEvent.press(screen.getByText('Iniciar foco'));
     await fireEvent.press(
       screen.getByRole('button', { name: 'Reiniciar intervalo' }),
@@ -206,5 +215,42 @@ describe('PomodoroScreen', () => {
 
     expect(toggleTimer).toHaveBeenCalledTimes(1);
     expect(resetTimer).toHaveBeenCalledTimes(1);
+  });
+
+  it('saves customized focus and break durations', async () => {
+    await render(<PomodoroScreen />);
+
+    await fireEvent.changeText(
+      screen.getByLabelText('Duração do foco em minutos'),
+      '40',
+    );
+    await fireEvent.changeText(
+      screen.getByLabelText('Duração da pausa em minutos'),
+      '8',
+    );
+    await fireEvent.press(screen.getByText('Salvar tempos'));
+
+    expect(updatePomodoroSettings).toHaveBeenCalledWith({
+      focusMinutes: 40,
+      breakMinutes: 8,
+    });
+    expect(
+      await screen.findByText('Tempos atualizados para os próximos intervalos.'),
+    ).toBeTruthy();
+  });
+
+  it('rejects a pause duration outside the allowed range', async () => {
+    await render(<PomodoroScreen />);
+
+    await fireEvent.changeText(
+      screen.getByLabelText('Duração da pausa em minutos'),
+      '0',
+    );
+    await fireEvent.press(screen.getByText('Salvar tempos'));
+
+    expect(
+      await screen.findByText('A pausa deve estar entre 1 e 60 minutos.'),
+    ).toBeTruthy();
+    expect(updatePomodoroSettings).not.toHaveBeenCalled();
   });
 });

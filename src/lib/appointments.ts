@@ -28,7 +28,7 @@ export interface ProductivitySettings {
   maxMeetings: number;
 }
 
-const databaseVersion = 4;
+const databaseVersion = 5;
 
 export function formatDateKey(date: Date) {
   const year = date.getFullYear();
@@ -127,6 +127,21 @@ export async function initializeDatabase(db: SQLiteDatabase) {
         ON todos (date, is_completed, created_at);
     `);
     currentVersion = 4;
+  }
+
+  if (currentVersion === 4) {
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS pomodoro_settings (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        focus_minutes INTEGER NOT NULL DEFAULT 25
+          CHECK (focus_minutes BETWEEN 1 AND 180),
+        break_minutes INTEGER NOT NULL DEFAULT 5
+          CHECK (break_minutes BETWEEN 1 AND 60)
+      );
+      INSERT OR IGNORE INTO pomodoro_settings (id, focus_minutes, break_minutes)
+        VALUES (1, 25, 5);
+    `);
+    currentVersion = 5;
   }
 
   await db.execAsync(`PRAGMA user_version = ${currentVersion}`);

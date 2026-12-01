@@ -7,9 +7,16 @@ import {
   type PropsWithChildren,
 } from 'react';
 import { AppState } from 'react-native';
+import { useSQLiteContext } from 'expo-sqlite';
+import {
+  defaultPomodoroSettings,
+  getPomodoroSettings,
+  savePomodoroSettings,
+  type PomodoroSettings,
+} from '../lib/pomodoroSettings';
 
-export const focusDurationSeconds = 25 * 60;
-export const breakDurationSeconds = 5 * 60;
+export const focusDurationSeconds = defaultPomodoroSettings.focusMinutes * 60;
+export const breakDurationSeconds = defaultPomodoroSettings.breakMinutes * 60;
 
 export interface FocusTarget {
   id: string;
@@ -19,6 +26,7 @@ export interface FocusTarget {
 interface PomodoroState {
   phase: 'focus' | 'break';
   remainingSeconds: number;
+  phaseDurationSeconds: number;
   isRunning: boolean;
   endAt: number | null;
   completedFocusSessions: number;
@@ -27,14 +35,20 @@ interface PomodoroState {
 }
 
 interface PomodoroContextValue extends PomodoroState {
+  settings: PomodoroSettings;
+  isSettingsLoading: boolean;
+  settingsError: string | null;
   startFocus: (target: FocusTarget) => void;
   toggleTimer: () => void;
   resetTimer: () => void;
+  updateSettings: (settings: PomodoroSettings) => Promise<void>;
+  reloadSettings: () => void;
 }
 
 const initialState: PomodoroState = {
   phase: 'focus',
   remainingSeconds: focusDurationSeconds,
+  phaseDurationSeconds: focusDurationSeconds,
   isRunning: false,
   endAt: null,
   completedFocusSessions: 0,
@@ -45,7 +59,60 @@ const initialState: PomodoroState = {
 const PomodoroContext = createContext<PomodoroContextValue | null>(null);
 
 export function PomodoroProvider({ children }: PropsWithChildren) {
+  const db = useSQLiteContext();
   const [state, setState] = useState(initialState);
+  const [settings, setSettings] = useState(defaultPomodoroSettings);
+  const [isSettingsLoading, setIsSettingsLoading] = useState(true);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let isActive = true;
+
+    getPomodoroSettings(db)
+      .then((loadedSettings) => {
+        if (!isActive) {
+          return;
+        }
+        setSettings(loadedSettings);
+        setState((current) => {
+          if (
+            current.isRunning ||
+            current.remainingSeconds !== current.phaseDurationSeconds
+          ) {
+            return current;
+          }
+
+          const phaseDurationSeconds =
+            (current.phase === 'focus'
+              ? loadedSettings.focusMinutes
+              : loadedSettings.breakMinutes) * 60;
+          return {
+            ...current,
+            remainingSeconds: phaseDurationSeconds,
+            phaseDurationSeconds,
+          };
+        });
+        setSettingsError(null);
+      })
+      .catch((error: unknown) => {
+        console.error('Não foi possível carregar as configurações do Pomodoro.', error);
+        if (isActive) {
+          setSettingsError(
+            'Não foi possível carregar os tempos salvos do Pomodoro.',
+          );
+        }
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsSettingsLoading(false);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [db, reloadKey]);
 
   const reconcileTimer = useCallback(() => {
     setState((current) => {
@@ -65,10 +132,12 @@ export function PomodoroProvider({ children }: PropsWithChildren) {
       }
 
       if (current.phase === 'focus') {
+        const phaseDurationSeconds = settings.breakMinutes * 60;
         return {
           ...current,
           phase: 'break',
-          remainingSeconds: breakDurationSeconds,
+          remainingSeconds: phaseDurationSeconds,
+          phaseDurationSeconds,
           isRunning: false,
           endAt: null,
           completedFocusSessions: current.completedFocusSessions + 1,
@@ -76,16 +145,18 @@ export function PomodoroProvider({ children }: PropsWithChildren) {
         };
       }
 
+      const phaseDurationSeconds = settings.focusMinutes * 60;
       return {
         ...current,
         phase: 'focus',
-        remainingSeconds: focusDurationSeconds,
+        remainingSeconds: phaseDurationSeconds,
+        phaseDurationSeconds,
         isRunning: false,
         endAt: null,
         lastCompletedPhase: 'break',
       };
     });
-  }, []);
+  }, [settings.breakMinutes, settings.focusMinutes]);
 
   useEffect(() => {
     if (!state.isRunning) {
@@ -106,17 +177,22 @@ export function PomodoroProvider({ children }: PropsWithChildren) {
     return () => subscription.remove();
   }, [reconcileTimer]);
 
-  const startFocus = useCallback((target: FocusTarget) => {
-    setState((current) => ({
-      ...current,
-      phase: 'focus',
-      remainingSeconds: focusDurationSeconds,
-      isRunning: true,
-      endAt: Date.now() + focusDurationSeconds * 1000,
-      target,
-      lastCompletedPhase: null,
-    }));
-  }, []);
+  const startFocus = useCallback(
+    (target: FocusTarget) => {
+      const phaseDurationSeconds = settings.focusMinutes * 60;
+      setState((current) => ({
+        ...current,
+        phase: 'focus',
+        remainingSeconds: phaseDurationSeconds,
+        phaseDurationSeconds,
+        isRunning: true,
+        endAt: Date.now() + phaseDurationSeconds * 1000,
+        target,
+        lastCompletedPhase: null,
+      }));
+    },
+    [settings.focusMinutes],
+  );
 
   const toggleTimer = useCallback(() => {
     setState((current) => {
@@ -142,23 +218,66 @@ export function PomodoroProvider({ children }: PropsWithChildren) {
   }, []);
 
   const resetTimer = useCallback(() => {
-    setState((current) => ({
-      ...current,
-      remainingSeconds:
-        current.phase === 'focus' ? focusDurationSeconds : breakDurationSeconds,
-      isRunning: false,
-      endAt: null,
-      lastCompletedPhase: null,
-    }));
+    setState((current) => {
+      const phaseDurationSeconds =
+        (current.phase === 'focus'
+          ? settings.focusMinutes
+          : settings.breakMinutes) * 60;
+      return {
+        ...current,
+        remainingSeconds: phaseDurationSeconds,
+        phaseDurationSeconds,
+        isRunning: false,
+        endAt: null,
+        lastCompletedPhase: null,
+      };
+    });
+  }, [settings.breakMinutes, settings.focusMinutes]);
+
+  const updateSettings = useCallback(
+    async (nextSettings: PomodoroSettings) => {
+      await savePomodoroSettings(db, nextSettings);
+      setSettings(nextSettings);
+      setState((current) => {
+        if (
+          current.isRunning ||
+          current.remainingSeconds !== current.phaseDurationSeconds
+        ) {
+          return current;
+        }
+
+        const phaseDurationSeconds =
+          (current.phase === 'focus'
+            ? nextSettings.focusMinutes
+            : nextSettings.breakMinutes) * 60;
+        return {
+          ...current,
+          remainingSeconds: phaseDurationSeconds,
+          phaseDurationSeconds,
+        };
+      });
+    },
+    [db],
+  );
+
+  const reloadSettings = useCallback(() => {
+    setSettingsError(null);
+    setIsSettingsLoading(true);
+    setReloadKey((current) => current + 1);
   }, []);
 
   return (
     <PomodoroContext.Provider
       value={{
         ...state,
+        settings,
+        isSettingsLoading,
+        settingsError,
         startFocus,
         toggleTimer,
         resetTimer,
+        updateSettings,
+        reloadSettings,
       }}
     >
       {children}

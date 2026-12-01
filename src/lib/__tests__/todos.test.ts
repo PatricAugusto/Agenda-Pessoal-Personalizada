@@ -27,7 +27,7 @@ describe('daily todo persistence', () => {
       expect.stringContaining('CREATE TABLE IF NOT EXISTS todos'),
     );
     expect(db.execAsync).toHaveBeenCalledWith(
-      expect.stringContaining('PRAGMA user_version = 4'),
+      expect.stringContaining('PRAGMA user_version = 5'),
     );
   });
 

@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react-native';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BottomNavigation } from './BottomNavigation';
 import { GlassCanvas, GlassSurface } from './GlassSurface';
-import { usePomodoro, breakDurationSeconds, focusDurationSeconds } from '../providers/PomodoroProvider';
+import { usePomodoro } from '../providers/PomodoroProvider';
+import type { PomodoroSettings } from '../lib/pomodoroSettings';
 import { colors } from '../theme/colors';
 import { styles } from '../styles/pomodoro.styles';
 
@@ -21,16 +23,37 @@ export function PomodoroScreen() {
   const {
     phase,
     remainingSeconds,
+    phaseDurationSeconds,
     isRunning,
     completedFocusSessions,
     target,
     lastCompletedPhase,
+    settings,
+    isSettingsLoading,
+    settingsError,
     toggleTimer,
     resetTimer,
+    updateSettings,
+    reloadSettings,
   } = usePomodoro();
-  const durationSeconds =
-    phase === 'focus' ? focusDurationSeconds : breakDurationSeconds;
-  const progress = 1 - remainingSeconds / durationSeconds;
+  const [settingsDraft, setSettingsDraft] = useState<{
+    focusMinutes: string;
+    breakMinutes: string;
+  } | null>(null);
+  const [settingsFormError, setSettingsFormError] = useState<string | null>(
+    null,
+  );
+  const [settingsMessage, setSettingsMessage] = useState<string | null>(null);
+  const [isSavingSettings, setIsSavingSettings] = useState(false);
+  const focusMinutesInput =
+    settingsDraft?.focusMinutes ?? String(settings.focusMinutes);
+  const breakMinutesInput =
+    settingsDraft?.breakMinutes ?? String(settings.breakMinutes);
+
+  const progress =
+    phaseDurationSeconds > 0
+      ? Math.min(1, Math.max(0, 1 - remainingSeconds / phaseDurationSeconds))
+      : 0;
   const isFocus = phase === 'focus';
   const cycleProgress =
     completedFocusSessions === 0
@@ -43,7 +66,7 @@ export function PomodoroScreen() {
   } else if (phase === 'break') {
     actionLabel =
       lastCompletedPhase === 'focus' ? 'Iniciar pausa' : 'Retomar pausa';
-  } else if (remainingSeconds < durationSeconds) {
+  } else if (remainingSeconds < phaseDurationSeconds) {
     actionLabel = 'Retomar foco';
   } else if (lastCompletedPhase === 'break') {
     actionLabel = 'Iniciar próximo foco';
@@ -51,9 +74,52 @@ export function PomodoroScreen() {
 
   let completionText: string | null = null;
   if (lastCompletedPhase === 'focus') {
-    completionText = 'Foco concluído. Faça uma pausa de 5 minutos.';
+    completionText = `Foco concluído. Faça uma pausa de ${settings.breakMinutes} minutos.`;
   } else if (lastCompletedPhase === 'break') {
     completionText = 'Pausa finalizada. Pronto para um novo ciclo de foco.';
+  }
+
+  async function saveSettings() {
+    const focusMinutes = /^\d{1,3}$/.test(focusMinutesInput)
+      ? Number(focusMinutesInput)
+      : Number.NaN;
+    const breakMinutes = /^\d{1,2}$/.test(breakMinutesInput)
+      ? Number(breakMinutesInput)
+      : Number.NaN;
+    const nextSettings: PomodoroSettings = { focusMinutes, breakMinutes };
+
+    if (
+      !Number.isSafeInteger(focusMinutes) ||
+      focusMinutes < 1 ||
+      focusMinutes > 180
+    ) {
+      setSettingsFormError('O foco deve estar entre 1 e 180 minutos.');
+      setSettingsMessage(null);
+      return;
+    }
+    if (
+      !Number.isSafeInteger(breakMinutes) ||
+      breakMinutes < 1 ||
+      breakMinutes > 60
+    ) {
+      setSettingsFormError('A pausa deve estar entre 1 e 60 minutos.');
+      setSettingsMessage(null);
+      return;
+    }
+
+    setIsSavingSettings(true);
+    setSettingsFormError(null);
+    setSettingsMessage(null);
+    try {
+      await updateSettings(nextSettings);
+      setSettingsDraft(null);
+      setSettingsMessage('Tempos atualizados para os próximos intervalos.');
+    } catch (error) {
+      console.error('Não foi possível salvar os tempos do Pomodoro.', error);
+      setSettingsFormError('Não foi possível salvar. Tente novamente.');
+    } finally {
+      setIsSavingSettings(false);
+    }
   }
 
   return (
@@ -119,9 +185,11 @@ export function PomodoroScreen() {
           <View style={styles.controls}>
             <Pressable
               accessibilityRole="button"
+              disabled={isSettingsLoading}
               onPress={toggleTimer}
               style={({ pressed }) => [
                 styles.primaryButton,
+                isSettingsLoading && styles.disabledButton,
                 pressed && styles.pressed,
               ]}
             >
@@ -135,9 +203,11 @@ export function PomodoroScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Reiniciar intervalo"
+              disabled={isSettingsLoading}
               onPress={resetTimer}
               style={({ pressed }) => [
                 styles.resetButton,
+                isSettingsLoading && styles.disabledButton,
                 pressed && styles.pressed,
               ]}
             >
@@ -146,8 +216,106 @@ export function PomodoroScreen() {
           </View>
         </GlassSurface>
 
+        <GlassSurface style={styles.settingsCard}>
+          <Text style={styles.settingsEyebrow}>PERSONALIZE SEU CICLO</Text>
+          <Text style={styles.settingsTitle}>Duração dos intervalos</Text>
+          <View style={styles.settingsRow}>
+            <View style={styles.settingField}>
+              <Text style={styles.settingLabel}>FOCO · MIN</Text>
+              <TextInput
+                accessibilityLabel="Duração do foco em minutos"
+                editable={!isSettingsLoading && !isSavingSettings}
+                keyboardType="number-pad"
+                maxLength={3}
+                onChangeText={(value) => {
+                  setSettingsDraft((current) => ({
+                    focusMinutes: value.replace(/\D/g, ''),
+                    breakMinutes:
+                      current?.breakMinutes ?? String(settings.breakMinutes),
+                  }));
+                  setSettingsFormError(null);
+                  setSettingsMessage(null);
+                }}
+                selectTextOnFocus
+                style={styles.settingInput}
+                value={focusMinutesInput}
+              />
+            </View>
+            <View style={styles.settingGap} />
+            <View style={styles.settingField}>
+              <Text style={styles.settingLabel}>PAUSA · MIN</Text>
+              <TextInput
+                accessibilityLabel="Duração da pausa em minutos"
+                editable={!isSettingsLoading && !isSavingSettings}
+                keyboardType="number-pad"
+                maxLength={2}
+                onChangeText={(value) => {
+                  setSettingsDraft((current) => ({
+                    focusMinutes:
+                      current?.focusMinutes ?? String(settings.focusMinutes),
+                    breakMinutes: value.replace(/\D/g, ''),
+                  }));
+                  setSettingsFormError(null);
+                  setSettingsMessage(null);
+                }}
+                selectTextOnFocus
+                style={styles.settingInput}
+                value={breakMinutesInput}
+              />
+            </View>
+          </View>
+          <Text style={styles.settingsHint}>
+            Foco: 1–180 min · Pausa: 1–60 min. Intervalos em andamento não
+            serão alterados.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            disabled={isSettingsLoading || isSavingSettings}
+            onPress={() => void saveSettings()}
+            style={({ pressed }) => [
+              styles.saveSettingsButton,
+              (isSettingsLoading || isSavingSettings) &&
+                styles.disabledButton,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text style={styles.saveSettingsButtonText}>
+              {isSavingSettings ? 'Salvando...' : 'Salvar tempos'}
+            </Text>
+          </Pressable>
+          {settingsFormError ? (
+            <Text accessibilityLiveRegion="polite" style={styles.settingsError}>
+              {settingsFormError}
+            </Text>
+          ) : settingsMessage ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={styles.settingsSuccess}
+            >
+              {settingsMessage}
+            </Text>
+          ) : null}
+          {settingsError ? (
+            <View style={styles.settingsLoadError}>
+              <Text style={styles.settingsError}>{settingsError}</Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={reloadSettings}
+                style={({ pressed }) => [
+                  styles.retryButton,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={styles.retryText}>Tentar novamente</Text>
+              </Pressable>
+            </View>
+          ) : null}
+        </GlassSurface>
+
         <GlassSurface style={styles.cycleCard}>
-          <Text style={styles.cycleEyebrow}>CICLO DE FOCO · 25 MIN</Text>
+          <Text style={styles.cycleEyebrow}>
+            CICLO DE FOCO · {settings.focusMinutes} MIN
+          </Text>
           <View style={styles.cycleDots}>
             {Array.from({ length: 4 }, (_, index) => (
               <View

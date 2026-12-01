@@ -184,6 +184,9 @@ export const styles = StyleSheet.create({
     borderColor: colors.glassBorder,
     backgroundColor: 'rgba(114, 241, 162, 0.1)',
   },
+  disabledFocusButton: {
+    opacity: 0.5,
+  },
   todayButtonText: {
     color: colors.green,
     fontSize: 11,

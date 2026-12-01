@@ -21,7 +21,9 @@ Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A 
 - Informe o horário inicial e final; o intervalo aparece junto ao compromisso na agenda.
 - Os compromissos ficam salvos localmente em SQLite e são indicados por pontos no calendário.
 - Marque um compromisso como reunião ao cadastrá-lo para incluí-lo no limite diário.
-- O Pomodoro oferece sessões de foco de 25 minutos e pausas de 5 minutos. Use o ícone de timer em um compromisso para iniciar o foco vinculado a ele.
+- O Pomodoro começa com sessões de foco de 25 minutos e pausas de 5 minutos; personalize as durações na própria tela e elas ficam salvas localmente.
+- O tempo de foco pode ser configurado entre 1 e 180 minutos, e a pausa entre 1 e 60 minutos. Alterações não interrompem um intervalo em andamento e passam a valer no próximo intervalo.
+- Use o ícone de timer em um compromisso para iniciar o foco vinculado a ele.
 - O efeito de vidro usa `expo-blur` e mantém o fundo escuro com detalhes verdes em todas as telas principais.
 
 ## Tarefas diárias

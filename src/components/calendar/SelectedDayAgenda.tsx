@@ -30,7 +30,7 @@ export function SelectedDayAgenda({
   onRetry: () => void;
 }) {
   const { deleteAppointment } = useAppointments();
-  const { startFocus } = usePomodoro();
+  const { startFocus, isSettingsLoading } = usePomodoro();
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const isToday = calendarDateKey(date) === formatDateKey(atMidnight(new Date()));
   const selectedDayLabel = new Intl.DateTimeFormat('pt-BR', {
@@ -131,6 +131,7 @@ export function SelectedDayAgenda({
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Iniciar foco para ${appointment.title}`}
+                    disabled={isSettingsLoading}
                     onPress={() => {
                       startFocus({
                         id: appointment.id,
@@ -140,6 +141,7 @@ export function SelectedDayAgenda({
                     }}
                     style={({ pressed }) => [
                       styles.focusAppointmentButton,
+                      isSettingsLoading && styles.disabledFocusButton,
                       pressed && styles.pressed,
                     ]}
                   >
