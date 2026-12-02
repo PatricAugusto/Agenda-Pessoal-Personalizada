@@ -29,6 +29,7 @@ interface PomodoroState {
   phaseDurationSeconds: number;
   isRunning: boolean;
   endAt: number | null;
+  isFocusMode: boolean;
   completedFocusSessions: number;
   target: FocusTarget | null;
   lastCompletedPhase: 'focus' | 'break' | null;
@@ -38,7 +39,10 @@ interface PomodoroContextValue extends PomodoroState {
   settings: PomodoroSettings;
   isSettingsLoading: boolean;
   settingsError: string | null;
+  isFocusMode: boolean;
   startFocus: (target: FocusTarget) => void;
+  activateFocusMode: () => void;
+  exitFocusMode: () => void;
   toggleTimer: () => void;
   resetTimer: () => void;
   updateSettings: (settings: PomodoroSettings) => Promise<void>;
@@ -51,6 +55,7 @@ const initialState: PomodoroState = {
   phaseDurationSeconds: focusDurationSeconds,
   isRunning: false,
   endAt: null,
+  isFocusMode: false,
   completedFocusSessions: 0,
   target: null,
   lastCompletedPhase: null,
@@ -140,6 +145,7 @@ export function PomodoroProvider({ children }: PropsWithChildren) {
           phaseDurationSeconds,
           isRunning: false,
           endAt: null,
+          isFocusMode: false,
           completedFocusSessions: current.completedFocusSessions + 1,
           lastCompletedPhase: 'focus',
         };
@@ -187,12 +193,27 @@ export function PomodoroProvider({ children }: PropsWithChildren) {
         phaseDurationSeconds,
         isRunning: true,
         endAt: Date.now() + phaseDurationSeconds * 1000,
+        isFocusMode: false,
         target,
         lastCompletedPhase: null,
       }));
     },
     [settings.focusMinutes],
   );
+
+  const activateFocusMode = useCallback(() => {
+    setState((current) =>
+      current.isRunning && current.phase === 'focus'
+        ? { ...current, isFocusMode: true }
+        : current,
+    );
+  }, []);
+
+  const exitFocusMode = useCallback(() => {
+    setState((current) =>
+      current.isFocusMode ? { ...current, isFocusMode: false } : current,
+    );
+  }, []);
 
   const toggleTimer = useCallback(() => {
     setState((current) => {
@@ -229,6 +250,7 @@ export function PomodoroProvider({ children }: PropsWithChildren) {
         phaseDurationSeconds,
         isRunning: false,
         endAt: null,
+        isFocusMode: false,
         lastCompletedPhase: null,
       };
     });
@@ -274,6 +296,8 @@ export function PomodoroProvider({ children }: PropsWithChildren) {
         isSettingsLoading,
         settingsError,
         startFocus,
+        activateFocusMode,
+        exitFocusMode,
         toggleTimer,
         resetTimer,
         updateSettings,

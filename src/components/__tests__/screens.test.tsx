@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 import { router } from 'expo-router';
 import { CalendarScreen } from '../CalendarScreen';
 import { HomeScreen } from '../HomeScreen';
@@ -20,6 +21,8 @@ const reloadAppointments = jest.fn();
 const addAppointment = jest.fn().mockResolvedValue(undefined);
 const deleteAppointment = jest.fn().mockResolvedValue(undefined);
 const startFocus = jest.fn();
+const activateFocusMode = jest.fn();
+const exitFocusMode = jest.fn();
 const toggleTimer = jest.fn();
 const resetTimer = jest.fn();
 const updatePomodoroSettings = jest.fn().mockResolvedValue(undefined);
@@ -29,6 +32,28 @@ const toggleTodo = jest.fn().mockResolvedValue(undefined);
 const removeTodo = jest.fn().mockResolvedValue(undefined);
 const setSelectedDate = jest.fn();
 const reloadTodos = jest.fn();
+
+const defaultPomodoroState = {
+  phase: 'focus' as const,
+  remainingSeconds: 25 * 60,
+  phaseDurationSeconds: 25 * 60,
+  isRunning: false,
+  endAt: null,
+  completedFocusSessions: 0,
+  target: null,
+  lastCompletedPhase: null,
+  settings: { focusMinutes: 25, breakMinutes: 5 },
+  isSettingsLoading: false,
+  settingsError: null,
+  isFocusMode: false,
+  startFocus,
+  activateFocusMode,
+  exitFocusMode,
+  toggleTimer,
+  resetTimer,
+  updateSettings: updatePomodoroSettings,
+  reloadSettings: reloadPomodoroSettings,
+};
 
 beforeEach(() => {
   mockUseTodos.mockReturnValue({
@@ -53,24 +78,7 @@ beforeEach(() => {
     updateProductivitySettings,
     reloadAppointments,
   });
-  mockUsePomodoro.mockReturnValue({
-    phase: 'focus',
-    remainingSeconds: 25 * 60,
-    phaseDurationSeconds: 25 * 60,
-    isRunning: false,
-    endAt: null,
-    completedFocusSessions: 0,
-    target: null,
-    lastCompletedPhase: null,
-    settings: { focusMinutes: 25, breakMinutes: 5 },
-    isSettingsLoading: false,
-    settingsError: null,
-    startFocus,
-    toggleTimer,
-    resetTimer,
-    updateSettings: updatePomodoroSettings,
-    reloadSettings: reloadPomodoroSettings,
-  });
+  mockUsePomodoro.mockReturnValue(defaultPomodoroState);
 });
 
 describe('TodoScreen', () => {
@@ -215,6 +223,31 @@ describe('PomodoroScreen', () => {
 
     expect(toggleTimer).toHaveBeenCalledTimes(1);
     expect(resetTimer).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows only the protection seal and requires confirmation to exit', async () => {
+    mockUsePomodoro.mockReturnValue({
+      ...defaultPomodoroState,
+      isFocusMode: true,
+      target: { id: 'target-1', title: 'Revisar planejamento' },
+      remainingSeconds: 12 * 60,
+    });
+    const alertSpy = jest.spyOn(Alert, 'alert');
+
+    await render(<PomodoroScreen />);
+
+    expect(screen.getByText('SELO DE PROTEÇÃO')).toBeTruthy();
+    expect(screen.getByLabelText('Tempo restante 12:00')).toBeTruthy();
+    expect(screen.getByText('Revisar planejamento')).toBeTruthy();
+    expect(screen.queryByText('PERSONALIZE SEU CICLO')).toBeNull();
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Encerrar selo' }),
+    );
+    const buttons = alertSpy.mock.calls[0][2];
+    buttons?.[1].onPress?.();
+
+    expect(exitFocusMode).toHaveBeenCalledTimes(1);
   });
 
   it('saves customized focus and break durations', async () => {

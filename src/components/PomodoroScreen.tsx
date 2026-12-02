@@ -1,9 +1,19 @@
-import { useState } from 'react';
-import { Pause, Play, RotateCcw } from 'lucide-react-native';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Pause, Play, RotateCcw, Shield } from 'lucide-react-native';
+import {
+  Alert,
+  Animated,
+  BackHandler,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArkaBrand } from './ArkaBrand';
+import { ArkaSigil } from './ArkaSigil';
 import { BottomNavigation } from './BottomNavigation';
 import { GlassCanvas, GlassSurface } from './GlassSurface';
 import { usePomodoro } from '../providers/PomodoroProvider';
@@ -20,6 +30,82 @@ function formatRemainingTime(totalSeconds: number) {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
+function FocusModeView({
+  remainingSeconds,
+  commitmentTitle,
+  onRequestExit,
+}: {
+  remainingSeconds: number;
+  commitmentTitle: string;
+  onRequestExit: () => void;
+}) {
+  const rotation = useMemo(() => new Animated.Value(0), []);
+
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.timing(rotation, {
+        toValue: 1,
+        duration: 24_000,
+        useNativeDriver: true,
+      }),
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [rotation]);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        onRequestExit();
+        return true;
+      },
+    );
+    return () => subscription.remove();
+  }, [onRequestExit]);
+
+  const rotate = rotation.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
+
+  return (
+    <SafeAreaView edges={['top', 'bottom']} style={styles.focusSafeArea}>
+      <View style={styles.focusMode}>
+        <Text style={styles.focusModeEyebrow}>SELO DE PROTEÇÃO</Text>
+        <Animated.View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={[styles.focusSigil, { transform: [{ rotate }] }]}
+        >
+          <ArkaSigil size={204} />
+        </Animated.View>
+        <Text
+          accessibilityRole="timer"
+          accessibilityLabel={`Tempo restante ${formatRemainingTime(remainingSeconds)}`}
+          style={styles.focusTimer}
+        >
+          {formatRemainingTime(remainingSeconds)}
+        </Text>
+        <Text style={styles.focusCommitmentLabel}>COMPROMISSO ATUAL</Text>
+        <Text numberOfLines={2} style={styles.focusCommitment}>
+          {commitmentTitle}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onRequestExit}
+          style={({ pressed }) => [
+            styles.exitFocusButton,
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={styles.exitFocusButtonText}>Encerrar selo</Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
+  );
+}
+
 export function PomodoroScreen() {
   const {
     phase,
@@ -32,6 +118,9 @@ export function PomodoroScreen() {
     settings,
     isSettingsLoading,
     settingsError,
+    isFocusMode,
+    activateFocusMode,
+    exitFocusMode,
     toggleTimer,
     resetTimer,
     updateSettings,
@@ -121,6 +210,33 @@ export function PomodoroScreen() {
     } finally {
       setIsSavingSettings(false);
     }
+  }
+
+  const requestFocusModeExit = useCallback(() => {
+    Alert.alert(
+      'Encerrar o Selo de Proteção?',
+      'O intervalo de foco continuará em andamento.',
+      [
+        { text: 'Continuar focando', style: 'cancel' },
+        {
+          text: 'Encerrar selo',
+          style: 'destructive',
+          onPress: exitFocusMode,
+        },
+      ],
+    );
+  }, [exitFocusMode]);
+
+  if (isFocusMode) {
+    return (
+      <GlassCanvas>
+        <FocusModeView
+          commitmentTitle={target?.title ?? 'Sessão livre'}
+          onRequestExit={requestFocusModeExit}
+          remainingSeconds={remainingSeconds}
+        />
+      </GlassCanvas>
+    );
   }
 
   return (
@@ -218,6 +334,26 @@ export function PomodoroScreen() {
               <RotateCcw color={colors.textMuted} size={18} />
             </Pressable>
           </View>
+          <Pressable
+            accessibilityRole="button"
+            disabled={
+              isSettingsLoading || !isRunning || phase !== 'focus'
+            }
+            onPress={activateFocusMode}
+            style={({ pressed }) => [
+              styles.focusModeButton,
+              (isSettingsLoading || !isRunning || phase !== 'focus') &&
+                styles.disabledButton,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Shield color={colors.cyan} size={16} />
+            <Text style={styles.focusModeButtonText}>Ativar selo</Text>
+          </Pressable>
+          <Text style={styles.focusModeHint}>
+            O app não silencia alertas do sistema. Para isso, ative Não
+            Perturbe no aparelho.
+          </Text>
         </GlassSurface>
 
         <GlassSurface style={styles.settingsCard}>

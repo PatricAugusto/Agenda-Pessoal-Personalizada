@@ -24,6 +24,8 @@ Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A 
 - O Pomodoro começa com sessões de foco de 25 minutos e pausas de 5 minutos; personalize as durações na própria tela e elas ficam salvas localmente.
 - O tempo de foco pode ser configurado entre 1 e 180 minutos, e a pausa entre 1 e 60 minutos. Alterações não interrompem um intervalo em andamento e passam a valer no próximo intervalo.
 - Use o ícone de timer em um compromisso para iniciar o foco vinculado a ele.
+- Durante um intervalo de foco, **Ativar selo** abre o Modo Selo de Proteção: uma tela escurecida com o timer, o compromisso vinculado e o sigilo animado. Sair manualmente exige confirmação; o selo termina automaticamente com o intervalo.
+- O Selo de Proteção não bloqueia notificações do sistema. Para silenciá-las, ative **Não Perturbe** nas configurações do aparelho.
 - O efeito de vidro usa `expo-blur` e mantém os painéis em azul-noite, com acentos violeta, dourado e ciano em todas as telas principais.
 
 ## Tarefas diárias

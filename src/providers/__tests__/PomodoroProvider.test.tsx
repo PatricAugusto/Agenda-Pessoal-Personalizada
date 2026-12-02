@@ -30,11 +30,20 @@ function PomodoroConsumer() {
       <Text testID="timer-state">
         {`${timer.phase}:${timer.remainingSeconds}:${timer.phaseDurationSeconds}:${timer.isRunning ? 'running' : 'paused'}`}
       </Text>
+      <Text testID="focus-mode">
+        {timer.isFocusMode ? 'active' : 'inactive'}
+      </Text>
       <Pressable
         accessibilityRole="button"
         onPress={() => timer.startFocus({ id: 'target-1', title: 'Focus task' })}
       >
         <Text>Start focus</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        onPress={timer.activateFocusMode}
+      >
+        <Text>Activate seal</Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -79,14 +88,17 @@ describe('PomodoroProvider', () => {
     jest.setSystemTime(new Date('2026-12-01T10:00:00.000Z'));
 
     await fireEvent.press(screen.getByText('Start focus'));
+    await fireEvent.press(screen.getByText('Activate seal'));
     await fireEvent.press(screen.getByText('Save durations'));
 
     expect(screen.getByText('focus:60:60:running')).toBeTruthy();
+    expect(screen.getByText('active')).toBeTruthy();
 
     await act(async () => {
       jest.advanceTimersByTime(60_000);
     });
 
     expect(screen.getByText('break:240:240:paused')).toBeTruthy();
+    expect(screen.getByText('inactive')).toBeTruthy();
   });
 });
