@@ -17,7 +17,7 @@ export function DailyEfficiencyCard({
     <GlassSurface style={styles.efficiencyCard} intensity={48}>
       <View style={styles.cardHeading}>
         <View style={styles.cardIcon}>
-          <Gauge color={colors.green} size={17} />
+          <Gauge color={colors.gold} size={17} />
         </View>
         <View style={styles.cardHeadingCopy}>
           <Text style={styles.sectionEyebrow}>PLANEJADO VS. EXECUTADO</Text>

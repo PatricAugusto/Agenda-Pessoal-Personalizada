@@ -1,8 +1,8 @@
-# Agenda Pessoal
+# Arka
 
-Visual: MIRAI / Personal Evolution, com logo Ensō verde sobre fundo escuro.
+Identidade arcano-tech: sigilos geométricos, circuitos rúnicos e brilho de energia em azul-profundo, violeta, dourado e ciano.
 
-Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A interface combina a paleta escura e os acentos verdes com superfícies translúcidas, desfoque e reflexos sutis no estilo liquid glass.
+Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A interface de Arka usa superfícies translúcidas, marcas douradas e ciano funcional para destacar estados ativos.
 
 ## Início e capacidade
 
@@ -24,7 +24,7 @@ Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A 
 - O Pomodoro começa com sessões de foco de 25 minutos e pausas de 5 minutos; personalize as durações na própria tela e elas ficam salvas localmente.
 - O tempo de foco pode ser configurado entre 1 e 180 minutos, e a pausa entre 1 e 60 minutos. Alterações não interrompem um intervalo em andamento e passam a valer no próximo intervalo.
 - Use o ícone de timer em um compromisso para iniciar o foco vinculado a ele.
-- O efeito de vidro usa `expo-blur` e mantém o fundo escuro com detalhes verdes em todas as telas principais.
+- O efeito de vidro usa `expo-blur` e mantém os painéis em azul-noite, com acentos violeta, dourado e ciano em todas as telas principais.
 
 ## Tarefas diárias
 

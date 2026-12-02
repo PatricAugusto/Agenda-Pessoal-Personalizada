@@ -22,7 +22,7 @@ export function BottomNavigation({ activeTab }: { activeTab: AppTab }) {
         ]}
       >
         <CalendarDays
-          color={activeTab === 'calendar' ? colors.green : colors.textMuted}
+          color={activeTab === 'calendar' ? colors.cyan : colors.textMuted}
           size={18}
         />
         <Text
@@ -47,7 +47,7 @@ export function BottomNavigation({ activeTab }: { activeTab: AppTab }) {
         ]}
       >
         <Timer
-          color={activeTab === 'pomodoro' ? colors.green : colors.textMuted}
+          color={activeTab === 'pomodoro' ? colors.cyan : colors.textMuted}
           size={18}
         />
         <Text
@@ -72,7 +72,7 @@ export function BottomNavigation({ activeTab }: { activeTab: AppTab }) {
         ]}
       >
         <ListChecks
-          color={activeTab === 'todo' ? colors.green : colors.textMuted}
+          color={activeTab === 'todo' ? colors.cyan : colors.textMuted}
           size={18}
         />
         <Text

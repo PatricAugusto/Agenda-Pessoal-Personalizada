@@ -224,7 +224,7 @@ export default function NewAppointmentScreen() {
               <ChevronLeft color={colors.text} size={20} />
             </Pressable>
             <View style={styles.headerTitle}>
-              <Text style={styles.eyebrow}>AGENDA PESSOAL</Text>
+              <Text style={styles.eyebrow}>ARKA · REGISTRO ARCANO</Text>
               <Text style={styles.screenTitle}>Novo compromisso</Text>
             </View>
           </View>
@@ -275,7 +275,7 @@ export default function NewAppointmentScreen() {
                     pressed && styles.pressed,
                   ]}
                 >
-                  <CalendarDays color={colors.green} size={17} />
+                  <CalendarDays color={colors.gold} size={17} />
                   <Text style={styles.pickerFieldText}>
                     {new Intl.DateTimeFormat('pt-BR').format(selectedDate)}
                   </Text>
@@ -317,7 +317,7 @@ export default function NewAppointmentScreen() {
                       pressed && styles.pressed,
                     ]}
                   >
-                    <Clock3 color={colors.green} size={17} />
+                    <Clock3 color={colors.gold} size={17} />
                     <Text style={styles.pickerFieldText}>
                       {timeInputValue(selectedStartTime)}
                     </Text>
@@ -356,7 +356,7 @@ export default function NewAppointmentScreen() {
                       pressed && styles.pressed,
                     ]}
                   >
-                    <Clock3 color={colors.green} size={17} />
+                    <Clock3 color={colors.gold} size={17} />
                     <Text style={styles.pickerFieldText}>
                       {timeInputValue(selectedEndTime)}
                     </Text>

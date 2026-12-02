@@ -9,6 +9,7 @@ import { CapacitySettingsCard } from './home/CapacitySettingsCard';
 import { DailyCapacityCard } from './home/DailyCapacityCard';
 import { DailyEfficiencyCard } from './home/DailyEfficiencyCard';
 import { WeeklyLoadCard } from './home/WeeklyLoadCard';
+import { ArkaBrand } from './ArkaBrand';
 import { BottomNavigation } from './BottomNavigation';
 import { GlassCanvas, GlassSurface } from './GlassSurface';
 import {
@@ -214,10 +215,7 @@ export function HomeScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.header}>
-            <View>
-              <Text style={styles.brand}>MIRAI</Text>
-              <Text style={styles.brandCaption}>PERSONAL EVOLUTION</Text>
-            </View>
+            <ArkaBrand />
             <View style={styles.todayBadge}>
               <View style={styles.statusDot} />
               <Text style={styles.todayBadgeText}>LOCAL</Text>
@@ -225,7 +223,7 @@ export function HomeScreen() {
           </View>
 
           <View style={styles.greeting}>
-            <Text style={styles.eyebrow}>SEU RITMO, EM FOCO</Text>
+            <Text style={styles.eyebrow}>PAINEL ARCANO</Text>
             <Text style={styles.title}>Visão de hoje</Text>
             <Text style={styles.subtitle}>{todayLabel}</Text>
           </View>
@@ -300,14 +298,14 @@ export function HomeScreen() {
               ]}
             >
               <Text style={styles.secondaryShortcutText}>Abrir calendário</Text>
-              <ChevronRight color={colors.green} size={16} />
+              <ChevronRight color={colors.gold} size={16} />
             </Pressable>
           </View>
 
           <View style={styles.footer}>
             <Text style={styles.footerText}>UM DIA DE CADA VEZ</Text>
             <View style={styles.footerLine} />
-            <Text style={styles.footerVersion}>MIRAI</Text>
+            <Text style={styles.footerVersion}>ARKA</Text>
           </View>
         </ScrollView>
         <BottomNavigation activeTab="todo" />

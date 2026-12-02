@@ -4,6 +4,9 @@ import { colors } from '../theme/colors';
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
     backgroundColor: 'transparent',
   },
   keyboardAvoiding: {
@@ -30,7 +33,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    shadowColor: colors.green,
+    shadowColor: colors.gold,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 10,
@@ -40,7 +43,7 @@ export const styles = StyleSheet.create({
   },
   eyebrow: {
     marginBottom: 4,
-    color: colors.green,
+    color: colors.gold,
     fontSize: 9,
     fontWeight: '700',
     letterSpacing: 1.4,
@@ -75,7 +78,7 @@ export const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(8, 13, 10, 0.58)',
+    backgroundColor: colors.inputSurface,
     color: colors.text,
     fontSize: 13,
   },
@@ -96,7 +99,7 @@ export const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(8, 13, 10, 0.58)',
+    backgroundColor: colors.inputSurface,
   },
   meetingCheckbox: {
     width: 21,
@@ -109,8 +112,8 @@ export const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   meetingCheckboxActive: {
-    borderColor: colors.green,
-    backgroundColor: colors.green,
+    borderColor: colors.gold,
+    backgroundColor: colors.gold,
   },
   meetingToggleCopy: {
     flex: 1,
@@ -142,7 +145,7 @@ export const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(8, 13, 10, 0.58)',
+    backgroundColor: colors.inputSurface,
   },
   pickerFieldText: {
     flex: 1,
@@ -172,7 +175,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   pickerDoneText: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -190,9 +193,9 @@ export const styles = StyleSheet.create({
     marginTop: 20,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(225, 255, 235, 0.5)',
-    backgroundColor: 'rgba(114, 241, 162, 0.88)',
-    shadowColor: colors.green,
+    borderColor: colors.goldBorder,
+    backgroundColor: colors.goldButton,
+    shadowColor: colors.gold,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.2,
     shadowRadius: 14,

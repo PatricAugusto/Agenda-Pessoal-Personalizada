@@ -26,14 +26,14 @@ function ReviewAppointmentRow({
           {appointment.title}
         </Text>
         <View style={styles.reviewMeta}>
-          <Clock3 color={colors.greenMuted} size={12} />
+          <Clock3 color={colors.goldMuted} size={12} />
           <Text style={styles.reviewMetaText}>
             {appointment.time} ·{' '}
             {formatDuration(plannedMinutesForAppointment(appointment))}
           </Text>
           {appointment.isMeeting ? (
             <View style={styles.meetingBadge}>
-              <Users color={colors.greenMuted} size={10} />
+              <Users color={colors.goldMuted} size={10} />
               <Text style={styles.meetingBadgeText}>REUNIÃO</Text>
             </View>
           ) : null}
@@ -82,7 +82,7 @@ function ReviewAppointmentRow({
         <Text style={styles.reviewActionText}>
           {appointment.outcomeStatus ? 'Editar' : 'Fechar'}
         </Text>
-        <ChevronRight color={colors.green} size={15} />
+        <ChevronRight color={colors.gold} size={15} />
       </Pressable>
     </View>
   );
@@ -123,7 +123,7 @@ export function AppointmentReviewList({
         </GlassSurface>
       ) : (
         <GlassSurface style={styles.emptyReviewCard}>
-          <CircleCheck color={colors.green} size={20} />
+          <CircleCheck color={colors.gold} size={20} />
           <Text style={styles.emptyReviewTitle}>Tudo em dia</Text>
           <Text style={styles.metricHint}>
             Compromissos realizados podem ser fechados aqui.

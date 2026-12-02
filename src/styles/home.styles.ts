@@ -4,6 +4,9 @@ import { colors } from '../theme/colors';
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
     backgroundColor: 'transparent',
   },
   content: {
@@ -15,19 +18,6 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  brand: {
-    color: colors.text,
-    fontSize: 13,
-    fontWeight: '800',
-    letterSpacing: 2,
-  },
-  brandCaption: {
-    marginTop: 3,
-    color: colors.textMuted,
-    fontSize: 9,
-    fontWeight: '600',
-    letterSpacing: 1.4,
   },
   todayBadge: {
     flexDirection: 'row',
@@ -44,10 +34,10 @@ export const styles = StyleSheet.create({
     height: 6,
     marginRight: 7,
     borderRadius: 3,
-    backgroundColor: colors.green,
+    backgroundColor: colors.cyan,
   },
   todayBadgeText: {
-    color: colors.greenMuted,
+    color: colors.cyan,
     fontSize: 9,
     fontWeight: '700',
     letterSpacing: 1.2,
@@ -58,7 +48,7 @@ export const styles = StyleSheet.create({
   },
   eyebrow: {
     marginBottom: 8,
-    color: colors.green,
+    color: colors.gold,
     fontSize: 9,
     fontWeight: '700',
     letterSpacing: 1.5,
@@ -74,7 +64,6 @@ export const styles = StyleSheet.create({
     color: colors.textMuted,
     fontSize: 13,
     lineHeight: 19,
-    textTransform: 'capitalize',
   },
   efficiencyCard: {
     padding: 17,
@@ -114,7 +103,7 @@ export const styles = StyleSheet.create({
     fontWeight: '700',
   },
   efficiencyValue: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 26,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
@@ -124,12 +113,12 @@ export const styles = StyleSheet.create({
     marginTop: 17,
     overflow: 'hidden',
     borderRadius: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: colors.trackBackground,
   },
   progressFill: {
     height: '100%',
     borderRadius: 4,
-    backgroundColor: colors.green,
+    backgroundColor: colors.cyan,
   },
   progressFillOver: {
     backgroundColor: colors.warning,
@@ -147,7 +136,7 @@ export const styles = StyleSheet.create({
   },
   deviationText: {
     marginTop: 9,
-    color: colors.greenMuted,
+    color: colors.goldMuted,
     fontSize: 10,
     fontWeight: '700',
   },
@@ -187,7 +176,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   capacityValue: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 21,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
@@ -208,8 +197,8 @@ export const styles = StyleSheet.create({
     padding: 11,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(243, 203, 128, 0.25)',
-    backgroundColor: 'rgba(243, 203, 128, 0.08)',
+    borderColor: 'rgba(232, 184, 74, 0.32)',
+    backgroundColor: colors.goldWash,
   },
   overloadCopy: {
     flex: 1,
@@ -255,7 +244,7 @@ export const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(8, 13, 10, 0.58)',
+    backgroundColor: colors.inputSurface,
     color: colors.text,
     fontSize: 13,
     fontWeight: '600',
@@ -268,8 +257,8 @@ export const styles = StyleSheet.create({
     marginTop: 13,
     borderRadius: 11,
     borderWidth: 1,
-    borderColor: 'rgba(225, 255, 235, 0.48)',
-    backgroundColor: 'rgba(114, 241, 162, 0.84)',
+    borderColor: colors.goldBorder,
+    backgroundColor: colors.goldStrong,
   },
   saveSettingsButtonText: {
     marginLeft: 7,
@@ -288,7 +277,7 @@ export const styles = StyleSheet.create({
   },
   successMessage: {
     marginTop: 9,
-    color: colors.green,
+    color: colors.gold,
     fontSize: 10,
   },
   weekCard: {
@@ -305,7 +294,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   weekValue: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -350,7 +339,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   reviewCountText: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 10,
     fontWeight: '700',
   },
@@ -395,11 +384,11 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 3,
     borderRadius: 5,
-    backgroundColor: 'rgba(114, 241, 162, 0.1)',
+    backgroundColor: colors.cyanWash,
   },
   meetingBadgeText: {
     marginLeft: 4,
-    color: colors.greenMuted,
+    color: colors.goldMuted,
     fontSize: 7,
     fontWeight: '700',
   },
@@ -420,16 +409,16 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   completedOutcomeBadge: {
-    backgroundColor: 'rgba(114, 241, 162, 0.1)',
+    backgroundColor: colors.cyanWash,
   },
   partialOutcomeBadge: {
-    backgroundColor: 'rgba(243, 203, 128, 0.1)',
+    backgroundColor: colors.goldWash,
   },
   undoneOutcomeBadge: {
     backgroundColor: 'rgba(255, 155, 155, 0.1)',
   },
   reviewOutcomeText: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 8,
     fontWeight: '800',
     letterSpacing: 0.5,
@@ -446,7 +435,7 @@ export const styles = StyleSheet.create({
     paddingLeft: 8,
   },
   reviewActionText: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 10,
     fontWeight: '700',
   },
@@ -478,8 +467,8 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(225, 255, 235, 0.5)',
-    backgroundColor: 'rgba(114, 241, 162, 0.88)',
+    borderColor: colors.goldBorder,
+    backgroundColor: colors.goldButton,
   },
   primaryShortcutText: {
     marginLeft: 8,
@@ -500,7 +489,7 @@ export const styles = StyleSheet.create({
   },
   secondaryShortcutText: {
     marginRight: 6,
-    color: colors.green,
+    color: colors.gold,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -547,7 +536,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   retryButtonText: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 10,
     fontWeight: '700',
   },
@@ -556,7 +545,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
-    backgroundColor: 'rgba(2, 6, 4, 0.72)',
+    backgroundColor: 'rgba(2, 3, 14, 0.82)',
   },
   reviewModal: {
     width: '100%',
@@ -613,16 +602,16 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   completedOutcome: {
-    borderColor: 'rgba(114, 241, 162, 0.3)',
-    backgroundColor: 'rgba(114, 241, 162, 0.1)',
+    borderColor: colors.goldWash,
+    backgroundColor: colors.cyanWash,
   },
   selectedOutcome: {
-    borderColor: colors.green,
-    backgroundColor: 'rgba(114, 241, 162, 0.12)',
+    borderColor: colors.gold,
+    backgroundColor: colors.cyanWash,
   },
   completedOutcomeText: {
     marginLeft: 5,
-    color: colors.green,
+    color: colors.gold,
     fontSize: 9,
     fontWeight: '700',
   },

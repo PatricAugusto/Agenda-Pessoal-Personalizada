@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Agenda Pessoal",
+    "name": "Arka",
     "slug": "agenda-pessoal",
     "version": "1.1.2",
     "orientation": "portrait",
@@ -13,9 +13,9 @@
     "android": {
       "package": "com.agendapessoal.personalizada",
       "versionCode": 4,
-      "backgroundColor": "#080D0A",
+      "backgroundColor": "#070B1A",
       "adaptiveIcon": {
-        "backgroundColor": "#080D0A",
+        "backgroundColor": "#070B1A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -32,7 +32,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#080D0A",
+          "backgroundColor": "#070B1A",
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain"

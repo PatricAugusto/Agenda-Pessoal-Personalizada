@@ -92,7 +92,7 @@ export function AppointmentOutcomeModal({
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Check color={colors.green} size={16} />
+                  <Check color={colors.gold} size={16} />
                   <Text style={styles.completedOutcomeText}>Concluído</Text>
                 </Pressable>
                 <Pressable

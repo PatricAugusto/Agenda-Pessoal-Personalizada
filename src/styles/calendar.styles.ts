@@ -4,6 +4,9 @@ import { colors } from '../theme/colors';
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
     backgroundColor: 'transparent',
   },
   content: {
@@ -15,34 +18,6 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  brand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  brandIcon: {
-    width: 38,
-    height: 38,
-    marginRight: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  brandName: {
-    color: colors.text,
-    fontSize: 13,
-    fontWeight: '800',
-    letterSpacing: 2,
-  },
-  brandCaption: {
-    marginTop: 3,
-    color: colors.textMuted,
-    fontSize: 9,
-    fontWeight: '600',
-    letterSpacing: 1.4,
   },
   status: {
     flexDirection: 'row',
@@ -57,10 +32,10 @@ export const styles = StyleSheet.create({
     height: 6,
     marginRight: 7,
     borderRadius: 3,
-    backgroundColor: colors.green,
+    backgroundColor: colors.cyan,
   },
   statusText: {
-    color: colors.greenMuted,
+    color: colors.goldMuted,
     fontSize: 9,
     fontWeight: '700',
     letterSpacing: 1.2,
@@ -71,7 +46,7 @@ export const styles = StyleSheet.create({
   },
   introEyebrow: {
     marginBottom: 8,
-    color: colors.green,
+    color: colors.gold,
     fontSize: 9,
     fontWeight: '700',
     letterSpacing: 1.5,
@@ -96,9 +71,9 @@ export const styles = StyleSheet.create({
     marginTop: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(225, 255, 235, 0.5)',
-    backgroundColor: 'rgba(114, 241, 162, 0.88)',
-    shadowColor: colors.green,
+    borderColor: colors.goldBorder,
+    backgroundColor: colors.goldButton,
+    shadowColor: colors.gold,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.2,
     shadowRadius: 14,
@@ -123,7 +98,7 @@ export const styles = StyleSheet.create({
     borderRadius: 10,
   },
   selectedModeButton: {
-    backgroundColor: 'rgba(114, 241, 162, 0.12)',
+    backgroundColor: colors.cyanWash,
     borderWidth: 1,
     borderColor: colors.glassBorder,
   },
@@ -133,7 +108,7 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
   },
   selectedModeButtonText: {
-    color: colors.green,
+    color: colors.gold,
   },
   periodToolbar: {
     flexDirection: 'row',
@@ -173,7 +148,7 @@ export const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: 'rgba(16, 24, 18, 0.64)',
+    backgroundColor: colors.surface,
   },
   todayButton: {
     marginLeft: 8,
@@ -182,13 +157,13 @@ export const styles = StyleSheet.create({
     borderRadius: 9,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(114, 241, 162, 0.1)',
+    backgroundColor: colors.cyanWash,
   },
   disabledFocusButton: {
     opacity: 0.5,
   },
   todayButtonText: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -231,12 +206,12 @@ export const styles = StyleSheet.create({
   },
   selectedDateCell: {
     borderWidth: 1,
-    borderColor: 'rgba(232, 255, 238, 0.48)',
-    backgroundColor: 'rgba(114, 241, 162, 0.82)',
+    borderColor: colors.goldBorder,
+    backgroundColor: colors.goldStrong,
   },
   todayDateCell: {
     borderWidth: 1,
-    borderColor: '#35523E',
+    borderColor: colors.violet,
   },
   monthDateText: {
     color: colors.text,
@@ -247,7 +222,7 @@ export const styles = StyleSheet.create({
     color: colors.dimmed,
   },
   todayDateText: {
-    color: colors.green,
+    color: colors.gold,
     fontWeight: '700',
   },
   selectedDateText: {
@@ -268,10 +243,10 @@ export const styles = StyleSheet.create({
     marginTop: 2,
   },
   appointmentIndicator: {
-    backgroundColor: colors.green,
+    backgroundColor: colors.gold,
   },
   todayIndicator: {
-    backgroundColor: colors.green,
+    backgroundColor: colors.gold,
   },
   selectedIndicator: {
     backgroundColor: colors.background,
@@ -287,7 +262,7 @@ export const styles = StyleSheet.create({
     height: 5,
     marginRight: 7,
     borderRadius: 3,
-    backgroundColor: colors.green,
+    backgroundColor: colors.gold,
   },
   calendarLegendText: {
     color: colors.textMuted,
@@ -309,15 +284,15 @@ export const styles = StyleSheet.create({
   },
   selectedWeekDateCell: {
     borderWidth: 1,
-    borderColor: 'rgba(232, 255, 238, 0.45)',
-    backgroundColor: 'rgba(114, 241, 162, 0.78)',
+    borderColor: colors.goldBorder,
+    backgroundColor: colors.goldStrong,
   },
   weekDateLabel: {
     fontSize: 8,
     letterSpacing: 0.2,
   },
   selectedWeekDateLabel: {
-    color: '#31563B',
+    color: colors.background,
   },
   weekDateNumber: {
     marginTop: 8,
@@ -355,10 +330,10 @@ export const styles = StyleSheet.create({
     borderRadius: 13,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(25, 39, 29, 0.62)',
+    backgroundColor: colors.surfaceRaised,
   },
   dayNumber: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 23,
     fontWeight: '700',
   },
@@ -383,10 +358,10 @@ export const styles = StyleSheet.create({
     borderRadius: 7,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(114, 241, 162, 0.12)',
+    backgroundColor: colors.cyanWash,
   },
   todayTagText: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 8,
     fontWeight: '800',
     letterSpacing: 0.8,
@@ -426,7 +401,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   countText: {
-    color: colors.greenMuted,
+    color: colors.goldMuted,
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.8,
@@ -455,7 +430,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   retryButtonText: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -518,7 +493,7 @@ export const styles = StyleSheet.create({
     borderRadius: 11,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(25, 39, 29, 0.46)',
+    backgroundColor: colors.surface,
   },
   appointmentTimeHeading: {
     flexDirection: 'row',
@@ -526,7 +501,7 @@ export const styles = StyleSheet.create({
   },
   appointmentTimeHeadingText: {
     marginLeft: 6,
-    color: colors.greenMuted,
+    color: colors.goldMuted,
     fontSize: 8,
     fontWeight: '700',
     letterSpacing: 1,
@@ -545,7 +520,7 @@ export const styles = StyleSheet.create({
     borderRadius: 9,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: 'rgba(8, 13, 10, 0.4)',
+    backgroundColor: colors.inputSurface,
   },
   singleAppointmentTimeValue: {
     flex: 0,
@@ -559,7 +534,7 @@ export const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   appointmentTimeText: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 14,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
@@ -601,7 +576,7 @@ export const styles = StyleSheet.create({
   },
   focusAppointmentButtonText: {
     marginLeft: 5,
-    color: colors.green,
+    color: colors.gold,
     fontSize: 10,
     fontWeight: '700',
   },

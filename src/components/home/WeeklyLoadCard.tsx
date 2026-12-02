@@ -37,7 +37,7 @@ export function WeeklyLoadCard({
       </Text>
       <View style={styles.insightDivider} />
       <View style={styles.insightRow}>
-        <CircleCheck color={colors.green} size={16} />
+        <CircleCheck color={colors.gold} size={16} />
         <Text style={styles.insightText}>
           {insights?.averageEfficiencyPercent === null ||
           insights?.averageEfficiencyPercent === undefined

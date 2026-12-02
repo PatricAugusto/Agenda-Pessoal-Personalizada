@@ -9,7 +9,7 @@ import {
 } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
+import { ArkaBrand } from './ArkaBrand';
 import { BottomNavigation } from './BottomNavigation';
 import { GlassCanvas } from './GlassSurface';
 import {
@@ -69,38 +69,7 @@ export function CalendarScreen() {
       <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.header}>
-            <View style={styles.brand}>
-              <View style={styles.brandIcon}>
-                <Svg width={25} height={25} viewBox="0 0 64 64">
-                  <Path
-                    d="M32 7 C46 7 57 18 57 32 C57 42 51 51 42 55 C37 57 33 53 36 49 C38 46 43 45 46 40 C50 33 47 23 40 17 C35 13 29 12 23 14"
-                    fill="none"
-                    stroke={colors.green}
-                    strokeWidth={6}
-                    strokeLinecap="round"
-                  />
-                  <Path
-                    d="M22 15 C12 20 7 29 9 40 C11 50 19 56 28 57"
-                    fill="none"
-                    stroke={colors.green}
-                    strokeWidth={5}
-                    strokeLinecap="round"
-                    opacity={0.72}
-                  />
-                  <Path
-                    d="M29 57 C34 58 39 56 42 53"
-                    fill="none"
-                    stroke={colors.green}
-                    strokeWidth={3}
-                    strokeLinecap="round"
-                  />
-                </Svg>
-              </View>
-              <View>
-                <Text style={styles.brandName}>MIRAI</Text>
-                <Text style={styles.brandCaption}>PERSONAL EVOLUTION</Text>
-              </View>
-            </View>
+            <ArkaBrand />
             <View style={styles.status}>
               <View style={styles.statusDot} />
               <Text style={styles.statusText}>LOCAL</Text>
@@ -108,7 +77,7 @@ export function CalendarScreen() {
           </View>
 
           <View style={styles.intro}>
-            <Text style={styles.introEyebrow}>SEU ESPAÇO, SEU RITMO</Text>
+            <Text style={styles.introEyebrow}>CARTOGRAFIA TEMPORAL</Text>
             <Text style={styles.title}>Calendário</Text>
             <Text style={styles.subtitle}>
               Uma visão clara do seu tempo, do dia ao mês.

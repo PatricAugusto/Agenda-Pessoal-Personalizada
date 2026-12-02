@@ -14,6 +14,7 @@ import { formatDateKey, parseDateKey } from '../lib/appointments';
 import { useTodos } from '../providers/TodosProvider';
 import { styles } from '../styles/todo.styles';
 import { colors } from '../theme/colors';
+import { ArkaBrand } from './ArkaBrand';
 import { BottomNavigation } from './BottomNavigation';
 import { GlassCanvas, GlassSurface } from './GlassSurface';
 
@@ -119,18 +120,15 @@ export function TodoScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.header}>
-            <View>
-              <Text style={styles.brand}>MIRAI</Text>
-              <Text style={styles.brandCaption}>PERSONAL EVOLUTION</Text>
-            </View>
+            <ArkaBrand />
             <View style={styles.todayBadge}>
               <View style={styles.statusDot} />
-              <Text style={styles.todayBadgeText}>TO-DO</Text>
+              <Text style={styles.todayBadgeText}>MISSÕES</Text>
             </View>
           </View>
 
           <View style={styles.greeting}>
-            <Text style={styles.eyebrow}>UM PASSO DE CADA VEZ</Text>
+            <Text style={styles.eyebrow}>MISSÕES DIÁRIAS</Text>
             <Text style={styles.title}>Tarefas do dia</Text>
             <Text style={styles.subtitle}>
               Organize o que importa e acompanhe seu progresso.
@@ -147,10 +145,10 @@ export function TodoScreen() {
                 pressed && styles.pressed,
               ]}
             >
-              <ChevronLeft color={colors.green} size={20} />
+              <ChevronLeft color={colors.gold} size={20} />
             </Pressable>
             <View style={styles.dateCopy}>
-              <Text style={styles.dateEyebrow}>PLANEJAMENTO DIÁRIO</Text>
+              <Text style={styles.dateEyebrow}>CICLO DE HOJE</Text>
               <Text accessibilityLiveRegion="polite" style={styles.dateLabel}>
                 {getDateLabel(selectedDate, todayKey)}
               </Text>
@@ -167,7 +165,7 @@ export function TodoScreen() {
                   pressed && styles.pressed,
                 ]}
               >
-                <ChevronRight color={colors.green} size={20} />
+                <ChevronRight color={colors.gold} size={20} />
               </Pressable>
             )}
           </GlassSurface>
@@ -181,13 +179,13 @@ export function TodoScreen() {
                 pressed && styles.pressed,
               ]}
             >
-              <RotateCcw color={colors.green} size={13} />
+              <RotateCcw color={colors.gold} size={13} />
               <Text style={styles.todayButtonText}>Voltar para hoje</Text>
             </Pressable>
           ) : null}
 
           <GlassSurface style={styles.addCard}>
-            <Text style={styles.sectionEyebrow}>NOVA TAREFA</Text>
+            <Text style={styles.sectionEyebrow}>NOVA MISSÃO</Text>
             <View style={styles.inputRow}>
               <TextInput
                 accessibilityLabel="Nova tarefa"
@@ -200,7 +198,7 @@ export function TodoScreen() {
                   setActionError(null);
                 }}
                 onSubmitEditing={() => void handleAddTodo()}
-                placeholder="O que você precisa fazer?"
+                placeholder="Qual é o próximo objetivo?"
                 placeholderTextColor={colors.textMuted}
                 returnKeyType="done"
                 style={styles.input}
@@ -234,10 +232,10 @@ export function TodoScreen() {
           <GlassSurface style={styles.progressCard}>
             <View style={styles.progressHeading}>
               <View style={styles.progressIcon}>
-                <ListChecks color={colors.green} size={17} />
+                <ListChecks color={colors.gold} size={17} />
               </View>
               <View style={styles.progressCopy}>
-                <Text style={styles.sectionEyebrow}>SEU PROGRESSO</Text>
+                <Text style={styles.sectionEyebrow}>ENERGIA DO DIA</Text>
                 <Text style={styles.progressTitle}>
                   {completedCount} de {todos.length} concluídas
                 </Text>
@@ -260,7 +258,7 @@ export function TodoScreen() {
 
           <View style={styles.listHeading}>
             <View>
-              <Text style={styles.sectionEyebrow}>CHECKLIST</Text>
+              <Text style={styles.sectionEyebrow}>REGISTROS DO CICLO</Text>
               <Text style={styles.listTitle}>Sua lista</Text>
             </View>
             <View style={styles.taskCount}>
@@ -289,7 +287,7 @@ export function TodoScreen() {
           ) : todos.length === 0 ? (
             <GlassSurface style={styles.emptyCard}>
               <View style={styles.emptyIcon}>
-                <ListChecks color={colors.green} size={21} />
+                <ListChecks color={colors.gold} size={21} />
               </View>
               <Text style={styles.emptyTitle}>Sua lista está livre</Text>
               <Text style={styles.emptyText}>
@@ -349,7 +347,7 @@ export function TodoScreen() {
           <View style={styles.footer}>
             <Text style={styles.footerText}>UM DIA DE CADA VEZ</Text>
             <View style={styles.footerLine} />
-            <Text style={styles.footerVersion}>MIRAI</Text>
+            <Text style={styles.footerVersion}>ARKA</Text>
           </View>
         </ScrollView>
         <BottomNavigation activeTab="todo" />

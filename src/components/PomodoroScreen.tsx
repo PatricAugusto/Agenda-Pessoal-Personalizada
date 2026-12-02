@@ -3,6 +3,7 @@ import { Pause, Play, RotateCcw } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ArkaBrand } from './ArkaBrand';
 import { BottomNavigation } from './BottomNavigation';
 import { GlassCanvas, GlassSurface } from './GlassSurface';
 import { usePomodoro } from '../providers/PomodoroProvider';
@@ -127,16 +128,19 @@ export function PomodoroScreen() {
       <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.heading}>
-          <Text style={styles.eyebrow}>MIRAI · PERSONAL EVOLUTION</Text>
-          <Text style={styles.title}>Pomodoro</Text>
+          <View style={styles.brand}>
+            <ArkaBrand />
+          </View>
+          <Text style={styles.eyebrow}>NÚCLEO DE CONCENTRAÇÃO</Text>
+          <Text style={styles.title}>Câmara de foco</Text>
           <Text style={styles.subtitle}>
-            Um intervalo de cada vez. Concentre-se no que importa.
+            Canalize sua energia para uma missão de cada vez.
           </Text>
         </View>
 
         <GlassSurface style={styles.timerCard} intensity={48}>
           <Text style={styles.phaseLabel}>
-            {isFocus ? 'INTERVALO DE FOCO' : 'PAUSA'}
+            {isFocus ? 'CANALIZANDO FOCO' : 'RECARGA ARCANA'}
           </Text>
 
           <View
@@ -158,7 +162,7 @@ export function PomodoroScreen() {
                 cy={125}
                 r={circleRadius}
                 fill="none"
-                stroke={colors.green}
+                stroke={colors.cyan}
                 strokeDasharray={`${circleCircumference} ${circleCircumference}`}
                 strokeDashoffset={circleCircumference * (1 - progress)}
                 strokeLinecap="round"
@@ -171,7 +175,7 @@ export function PomodoroScreen() {
           </View>
 
           <Text style={styles.targetLabel}>
-            {target ? 'FOCANDO EM' : 'SESSÃO PESSOAL'}
+            {target ? 'MISSÃO VINCULADA' : 'SESSÃO LIVRE'}
           </Text>
           {target ? (
             <Text numberOfLines={2} style={styles.targetTitle}>

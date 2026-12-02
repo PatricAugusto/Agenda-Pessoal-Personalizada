@@ -4,6 +4,9 @@ import { colors } from '../theme/colors';
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
     backgroundColor: 'transparent',
   },
   content: {
@@ -15,19 +18,6 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  brand: {
-    color: colors.text,
-    fontSize: 13,
-    fontWeight: '800',
-    letterSpacing: 2,
-  },
-  brandCaption: {
-    marginTop: 3,
-    color: colors.textMuted,
-    fontSize: 9,
-    fontWeight: '600',
-    letterSpacing: 1.4,
   },
   todayBadge: {
     flexDirection: 'row',
@@ -44,10 +34,10 @@ export const styles = StyleSheet.create({
     height: 6,
     marginRight: 7,
     borderRadius: 3,
-    backgroundColor: colors.green,
+    backgroundColor: colors.cyan,
   },
   todayBadgeText: {
-    color: colors.greenMuted,
+    color: colors.cyan,
     fontSize: 9,
     fontWeight: '700',
     letterSpacing: 1.2,
@@ -58,7 +48,7 @@ export const styles = StyleSheet.create({
   },
   eyebrow: {
     marginBottom: 8,
-    color: colors.green,
+    color: colors.gold,
     fontSize: 9,
     fontWeight: '700',
     letterSpacing: 1.5,
@@ -113,7 +103,6 @@ export const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 13,
     fontWeight: '700',
-    textTransform: 'capitalize',
     textAlign: 'center',
   },
   todayButton: {
@@ -127,7 +116,7 @@ export const styles = StyleSheet.create({
   },
   todayButtonText: {
     marginLeft: 6,
-    color: colors.green,
+    color: colors.gold,
     fontSize: 10,
     fontWeight: '700',
   },
@@ -158,7 +147,7 @@ export const styles = StyleSheet.create({
     borderRadius: 11,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(8, 13, 10, 0.58)',
+    backgroundColor: colors.inputSurface,
     color: colors.text,
     fontSize: 12,
   },
@@ -170,8 +159,8 @@ export const styles = StyleSheet.create({
     marginLeft: 8,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: 'rgba(225, 255, 235, 0.48)',
-    backgroundColor: 'rgba(114, 241, 162, 0.84)',
+    borderColor: colors.goldBorder,
+    backgroundColor: colors.goldStrong,
   },
   disabledButton: {
     opacity: 0.5,
@@ -209,7 +198,7 @@ export const styles = StyleSheet.create({
     fontWeight: '700',
   },
   progressValue: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 16,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
@@ -219,12 +208,12 @@ export const styles = StyleSheet.create({
     marginTop: 14,
     overflow: 'hidden',
     borderRadius: 4,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: colors.trackBackground,
   },
   progressFill: {
     height: '100%',
     borderRadius: 4,
-    backgroundColor: colors.green,
+    backgroundColor: colors.cyan,
   },
   listHeading: {
     flexDirection: 'row',
@@ -250,7 +239,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   taskCountText: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 10,
     fontWeight: '700',
   },
@@ -277,11 +266,11 @@ export const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     borderColor: colors.textMuted,
-    backgroundColor: 'rgba(8, 13, 10, 0.5)',
+    backgroundColor: colors.inputSurface,
   },
   checkboxCompleted: {
-    borderColor: colors.green,
-    backgroundColor: colors.green,
+    borderColor: colors.gold,
+    backgroundColor: colors.gold,
   },
   taskTitle: {
     flex: 1,
@@ -363,7 +352,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   retryText: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 10,
     fontWeight: '700',
   },

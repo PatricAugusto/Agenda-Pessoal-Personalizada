@@ -23,6 +23,7 @@ export function GlassCanvas({ children }: PropsWithChildren) {
         <View style={styles.backdrop} />
         <View style={[styles.glow, styles.topGlow]} />
         <View style={[styles.glow, styles.bottomGlow]} />
+        <View style={[styles.glow, styles.goldGlow]} />
       </BlurTargetView>
       <BlurTargetContext.Provider value={blurTarget}>
         {children}

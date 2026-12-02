@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
   activeTab: {
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(114, 241, 162, 0.1)',
+    backgroundColor: colors.cyanWash,
   },
   label: {
     flexShrink: 1,
@@ -31,7 +31,7 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
   },
   activeLabel: {
-    color: colors.green,
+    color: colors.cyan,
   },
   pressed: {
     opacity: 0.76,

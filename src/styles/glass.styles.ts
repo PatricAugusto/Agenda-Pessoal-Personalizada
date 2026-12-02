@@ -19,7 +19,7 @@ export const styles = StyleSheet.create({
     width: 280,
     height: 280,
     borderRadius: 140,
-    backgroundColor: colors.greenGlow,
+    backgroundColor: colors.violetGlow,
   },
   topGlow: {
     top: -150,
@@ -29,6 +29,15 @@ export const styles = StyleSheet.create({
     bottom: 100,
     left: -190,
     opacity: 0.65,
+    backgroundColor: colors.cyanGlow,
+  },
+  goldGlow: {
+    top: 320,
+    right: -210,
+    width: 240,
+    height: 240,
+    borderRadius: 120,
+    backgroundColor: colors.goldGlow,
   },
   surface: {
     position: 'relative',
@@ -37,7 +46,7 @@ export const styles = StyleSheet.create({
     borderColor: colors.glassBorder,
     borderRadius: 18,
     backgroundColor: colors.surface,
-    shadowColor: colors.green,
+    shadowColor: colors.violet,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.08,
     shadowRadius: 18,

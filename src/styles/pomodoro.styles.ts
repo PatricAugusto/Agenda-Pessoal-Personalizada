@@ -4,6 +4,9 @@ import { colors } from '../theme/colors';
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
     backgroundColor: 'transparent',
   },
   content: {
@@ -16,9 +19,12 @@ export const styles = StyleSheet.create({
     marginTop: 24,
     marginBottom: 26,
   },
+  brand: {
+    marginBottom: 24,
+  },
   eyebrow: {
     marginBottom: 8,
-    color: colors.green,
+    color: colors.gold,
     fontSize: 9,
     fontWeight: '700',
     letterSpacing: 1.5,
@@ -46,7 +52,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   phaseLabel: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 1.6,
@@ -85,7 +91,7 @@ export const styles = StyleSheet.create({
   },
   completionMessage: {
     marginTop: 16,
-    color: colors.greenMuted,
+    color: colors.goldMuted,
     fontSize: 12,
     lineHeight: 18,
     textAlign: 'center',
@@ -106,9 +112,9 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 18,
     borderRadius: 13,
     borderWidth: 1,
-    borderColor: 'rgba(225, 255, 235, 0.5)',
-    backgroundColor: 'rgba(114, 241, 162, 0.88)',
-    shadowColor: colors.green,
+    borderColor: colors.goldBorder,
+    backgroundColor: colors.goldButton,
+    shadowColor: colors.gold,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.2,
     shadowRadius: 14,
@@ -143,7 +149,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   settingsEyebrow: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 9,
     fontWeight: '700',
     letterSpacing: 1.2,
@@ -178,7 +184,7 @@ export const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.glassBorder,
-    backgroundColor: 'rgba(8, 13, 10, 0.58)',
+    backgroundColor: colors.inputSurface,
     color: colors.text,
     fontSize: 14,
     fontWeight: '700',
@@ -197,8 +203,8 @@ export const styles = StyleSheet.create({
     marginTop: 12,
     borderRadius: 11,
     borderWidth: 1,
-    borderColor: 'rgba(225, 255, 235, 0.48)',
-    backgroundColor: 'rgba(114, 241, 162, 0.84)',
+    borderColor: colors.goldBorder,
+    backgroundColor: colors.goldStrong,
   },
   saveSettingsButtonText: {
     color: colors.background,
@@ -213,7 +219,7 @@ export const styles = StyleSheet.create({
   },
   settingsSuccess: {
     marginTop: 9,
-    color: colors.green,
+    color: colors.gold,
     fontSize: 10,
   },
   settingsLoadError: {
@@ -231,7 +237,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   retryText: {
-    color: colors.green,
+    color: colors.gold,
     fontSize: 10,
     fontWeight: '700',
   },
@@ -262,7 +268,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   completedCycleDot: {
-    backgroundColor: colors.green,
+    backgroundColor: colors.gold,
   },
   tip: {
     marginTop: 16,

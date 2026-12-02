@@ -39,7 +39,7 @@ export function DailyCapacityCard({
     <GlassSurface style={styles.capacityCard}>
       <View style={styles.cardHeading}>
         <View style={styles.cardIcon}>
-          <Users color={colors.green} size={17} />
+          <Users color={colors.gold} size={17} />
         </View>
         <View style={styles.cardHeadingCopy}>
           <Text style={styles.sectionEyebrow}>HOMEOSTASE</Text>

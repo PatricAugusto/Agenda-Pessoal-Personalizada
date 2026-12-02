@@ -6,8 +6,9 @@ import { initializeDatabase } from '../lib/appointments';
 import { AppointmentsProvider } from '../providers/AppointmentsProvider';
 import { PomodoroProvider } from '../providers/PomodoroProvider';
 import { TodosProvider } from '../providers/TodosProvider';
+import { colors } from '../theme/colors';
 
-const backgroundColor = '#080D0A';
+const backgroundColor = colors.background;
 
 export default function RootLayout() {
   return (

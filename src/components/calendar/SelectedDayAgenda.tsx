@@ -145,7 +145,7 @@ export function SelectedDayAgenda({
                       pressed && styles.pressed,
                     ]}
                   >
-                    <Timer color={colors.green} size={17} />
+                    <Timer color={colors.gold} size={17} />
                     <Text style={styles.focusAppointmentButtonText}>Foco</Text>
                   </Pressable>
                   <Pressable
@@ -166,7 +166,7 @@ export function SelectedDayAgenda({
               </View>
               <View style={styles.appointmentTimePanel}>
                 <View style={styles.appointmentTimeHeading}>
-                  <Clock3 color={colors.green} size={14} />
+                  <Clock3 color={colors.gold} size={14} />
                   <Text style={styles.appointmentTimeHeadingText}>HORÁRIO</Text>
                 </View>
                 <View style={styles.appointmentTimeRange}>
@@ -201,7 +201,7 @@ export function SelectedDayAgenda({
       ) : (
         <GlassSurface style={styles.emptyCard}>
           <View style={styles.emptyIcon}>
-            <CalendarDays color={colors.greenMuted} size={21} strokeWidth={1.7} />
+            <CalendarDays color={colors.goldMuted} size={21} strokeWidth={1.7} />
           </View>
           <Text style={styles.emptyTitle}>
             {isToday ? 'Seu dia está livre' : 'Nenhum compromisso por aqui'}
