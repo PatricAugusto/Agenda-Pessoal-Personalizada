@@ -18,12 +18,12 @@ import {
   type Appointment,
   type AppointmentOutcome,
 } from '../lib/appointments';
+import { getExecutedMinutesForOutcome } from '../lib/appointmentOutcomes';
 import {
   calculateCapacityMetrics,
   calculateDailyProductivity,
   calculateProductivityInsights,
   calculateWeeklyPlannedMinutes,
-  plannedMinutesForAppointment,
 } from '../lib/productivityMetrics';
 import { useAppointments } from '../providers/AppointmentsProvider';
 import { styles } from '../styles/home.styles';
@@ -134,21 +134,14 @@ export function HomeScreen() {
       return;
     }
 
-    let executedMinutes: number;
-    if (status === 'completed') {
-      executedMinutes = plannedMinutesForAppointment(selectedAppointment);
-    } else if (status === 'undone') {
-      executedMinutes = 0;
-    } else {
-      const minutesText = partialMinutesInput.trim();
-      const parsedMinutes = /^\d+$/.test(minutesText)
-        ? Number(minutesText)
-        : Number.NaN;
-      if (!Number.isSafeInteger(parsedMinutes) || parsedMinutes < 1) {
-        setReviewError('Informe os minutos realmente executados.');
-        return;
-      }
-      executedMinutes = parsedMinutes;
+    const executedMinutes = getExecutedMinutesForOutcome(
+      selectedAppointment,
+      status,
+      partialMinutesInput,
+    );
+    if (executedMinutes === null) {
+      setReviewError('Informe os minutos realmente executados.');
+      return;
     }
 
     setIsSavingOutcome(true);

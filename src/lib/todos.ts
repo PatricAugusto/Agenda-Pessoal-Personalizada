@@ -1,5 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
-import { parseDateKey } from './appointments';
+import { formatDateKey, parseDateKey } from './appointments';
 
 export interface Todo {
   id: string;
@@ -9,11 +9,33 @@ export interface Todo {
   createdAt: number;
 }
 
+export interface TodoTemplate {
+  id: string;
+  title: string;
+  isActive: boolean;
+  createdAt: number;
+}
+
 interface TodoRow extends Omit<Todo, 'isCompleted'> {
   isCompleted: number;
 }
 
+interface TodoTemplateRow extends Omit<TodoTemplate, 'isActive'> {
+  isActive: number;
+}
+
 const maximumTodoTitleLength = 120;
+
+function normalizeTitle(title: string) {
+  const normalizedTitle = title.trim();
+  if (!normalizedTitle) {
+    throw new Error('Digite uma tarefa antes de adicionar.');
+  }
+  if (normalizedTitle.length > maximumTodoTitleLength) {
+    throw new Error('A tarefa deve ter no máximo 120 caracteres.');
+  }
+  return normalizedTitle;
+}
 
 export async function getTodosForDate(db: SQLiteDatabase, date: string) {
   if (!parseDateKey(date)) {
@@ -31,18 +53,149 @@ export async function getTodosForDate(db: SQLiteDatabase, date: string) {
   return rows.map((row) => ({ ...row, isCompleted: row.isCompleted === 1 }));
 }
 
+export async function getTodoTemplates(db: SQLiteDatabase) {
+  const rows = await db.getAllAsync<TodoTemplateRow>(
+    `SELECT id, title, is_active AS isActive, created_at AS createdAt
+     FROM todo_templates
+     ORDER BY is_active DESC, created_at, id`,
+  );
+  return rows.map((row) => ({ ...row, isActive: row.isActive === 1 }));
+}
+
+export async function insertTodoTemplate(db: SQLiteDatabase, title: string) {
+  const normalizedTitle = normalizeTitle(title);
+  const createdAt = Date.now();
+  const template: TodoTemplate = {
+    id: `${createdAt.toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
+    title: normalizedTitle,
+    isActive: true,
+    createdAt,
+  };
+
+  await db.runAsync(
+    `INSERT INTO todo_templates (id, title, is_active, created_at)
+     VALUES (?, ?, ?, ?)`,
+    template.id,
+    template.title,
+    1,
+    template.createdAt,
+  );
+  return template;
+}
+
+export async function updateTodoTemplate(
+  db: SQLiteDatabase,
+  templateId: string,
+  title: string,
+  today: string,
+) {
+  const normalizedTitle = normalizeTitle(title);
+  if (!parseDateKey(today)) {
+    throw new Error('A data informada para a tarefa é inválida.');
+  }
+
+  const result = await db.runAsync(
+    'UPDATE todo_templates SET title = ? WHERE id = ?',
+    normalizedTitle,
+    templateId,
+  );
+  if (result.changes === 0) {
+    throw new Error('A rotina diária não foi encontrada.');
+  }
+
+  await db.runAsync(
+    `UPDATE todos
+     SET title = ?
+     WHERE template_id = ? AND date >= ? AND is_completed = 0`,
+    normalizedTitle,
+    templateId,
+    today,
+  );
+}
+
+export async function setTodoTemplateActive(
+  db: SQLiteDatabase,
+  templateId: string,
+  isActive: boolean,
+) {
+  const result = await db.runAsync(
+    'UPDATE todo_templates SET is_active = ? WHERE id = ?',
+    isActive ? 1 : 0,
+    templateId,
+  );
+  if (result.changes === 0) {
+    throw new Error('A rotina diária não foi encontrada.');
+  }
+}
+
+export async function createTodoFromTemplate(
+  db: SQLiteDatabase,
+  template: TodoTemplate,
+  date: string,
+) {
+  if (!parseDateKey(date)) {
+    throw new Error('A data informada para a tarefa é inválida.');
+  }
+  const id = `routine-${template.id}-${date}`;
+  const createdAt = Date.now();
+
+  await db.runAsync(
+    `INSERT OR IGNORE INTO todos
+       (id, title, date, is_completed, created_at, template_id)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    id,
+    template.title,
+    date,
+    0,
+    createdAt,
+    template.id,
+  );
+
+  const row = await db.getFirstAsync<TodoRow>(
+    `SELECT id, title, date, is_completed AS isCompleted, created_at AS createdAt
+     FROM todos
+     WHERE template_id = ? AND date = ?`,
+    template.id,
+    date,
+  );
+  if (!row) {
+    throw new Error('Não foi possível criar a tarefa da rotina diária.');
+  }
+
+  return { ...row, isCompleted: row.isCompleted === 1 };
+}
+
+export async function ensureTodoTemplatesForDate(
+  db: SQLiteDatabase,
+  date: string,
+) {
+  if (!parseDateKey(date)) {
+    throw new Error('A data informada para as tarefas é inválida.');
+  }
+  if (date < formatDateKey(new Date())) {
+    return;
+  }
+
+  const templates = await db.getAllAsync<TodoTemplateRow>(
+    `SELECT id, title, is_active AS isActive, created_at AS createdAt
+     FROM todo_templates
+     WHERE is_active = 1`,
+  );
+  for (const row of templates) {
+    await createTodoFromTemplate(
+      db,
+      { ...row, isActive: row.isActive === 1 },
+      date,
+    );
+  }
+}
+
 export async function insertTodo(
   db: SQLiteDatabase,
   title: string,
   date: string,
 ) {
-  const normalizedTitle = title.trim();
-  if (!normalizedTitle) {
-    throw new Error('Digite uma tarefa antes de adicionar.');
-  }
-  if (normalizedTitle.length > maximumTodoTitleLength) {
-    throw new Error('A tarefa deve ter no máximo 120 caracteres.');
-  }
+  const normalizedTitle = normalizeTitle(title);
   if (!parseDateKey(date)) {
     throw new Error('A data informada para a tarefa é inválida.');
   }

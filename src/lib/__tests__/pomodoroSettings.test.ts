@@ -57,7 +57,7 @@ describe('Pomodoro settings', () => {
       expect.stringContaining('INSERT OR IGNORE INTO pomodoro_settings'),
     );
     expect(db.execAsync).toHaveBeenCalledWith(
-      expect.stringContaining('PRAGMA user_version = 5'),
+      expect.stringContaining('PRAGMA user_version = 6'),
     );
   });
 });

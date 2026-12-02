@@ -4,7 +4,10 @@ import {
   ChevronLeft,
   ChevronRight,
   ListChecks,
+  Pause,
+  Pencil,
   Plus,
+  Play,
   RotateCcw,
   Trash2,
 } from 'lucide-react-native';
@@ -51,17 +54,27 @@ function shiftDate(date: string, days: number) {
 export function TodoScreen() {
   const {
     todos,
+    templates,
     selectedDate,
     isLoading,
     loadError,
     setSelectedDate,
     addTodo,
+    addTodoTemplate,
     toggleTodo,
     removeTodo,
+    setTodoTemplateActive,
+    updateTodoTemplate,
     reloadTodos,
   } = useTodos();
   const [titleInput, setTitleInput] = useState('');
+  const [templateInput, setTemplateInput] = useState('');
+  const [templateDraft, setTemplateDraft] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [templateError, setTemplateError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   const todayKey = formatDateKey(new Date());
@@ -86,8 +99,48 @@ export function TodoScreen() {
     }
   }
 
+  async function handleSaveTemplate() {
+    const title = templateDraft?.title ?? templateInput;
+    setTemplateError(null);
+    setIsSaving(true);
+    try {
+      if (templateDraft) {
+        await updateTodoTemplate(templateDraft.id, title);
+        setTemplateDraft(null);
+      } else {
+        await addTodoTemplate(title);
+        setTemplateInput('');
+      }
+    } catch (error) {
+      console.error('Não foi possível salvar a rotina diária.', error);
+      setTemplateError(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível salvar a rotina. Tente novamente.',
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleTemplateActive(
+    templateId: string,
+    isActive: boolean,
+  ) {
+    setTemplateError(null);
+    setIsSaving(true);
+    try {
+      await setTodoTemplateActive(templateId, isActive);
+    } catch (error) {
+      console.error('Não foi possível atualizar a rotina diária.', error);
+      setTemplateError('Não foi possível atualizar a rotina. Tente novamente.');
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   async function handleToggleTodo(todoId: string, isCompleted: boolean) {
-    setActionError(null);
+    setTemplateError(null);
     setIsSaving(true);
     try {
       await toggleTodo(todoId, isCompleted);
@@ -222,6 +275,127 @@ export function TodoScreen() {
                 <Plus color={colors.background} size={19} />
               </Pressable>
             </View>
+            {templateError ? (
+              <Text accessibilityLiveRegion="polite" style={styles.errorText}>
+                {templateError}
+              </Text>
+            ) : null}
+          </GlassSurface>
+
+          <GlassSurface style={styles.routineCard}>
+            <Text style={styles.sectionEyebrow}>ROTINA DIÁRIA</Text>
+            <Text style={styles.routineDescription}>
+              Tarefas recorrentes são adicionadas automaticamente a cada dia.
+            </Text>
+            <View style={styles.inputRow}>
+              <TextInput
+                accessibilityLabel="Nome da rotina diária"
+                autoCapitalize="sentences"
+                autoCorrect
+                editable={!isSaving && !isLoading}
+                maxLength={maximumTodoTitleLength}
+                onChangeText={(value) => {
+                  if (templateDraft) {
+                    setTemplateDraft({ ...templateDraft, title: value });
+                  } else {
+                    setTemplateInput(value);
+                  }
+                  setActionError(null);
+                }}
+                onSubmitEditing={() => void handleSaveTemplate()}
+                placeholder="Ex.: Estudar inglês"
+                placeholderTextColor={colors.textMuted}
+                returnKeyType="done"
+                style={styles.input}
+                value={templateDraft?.title ?? templateInput}
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  templateDraft ? 'Salvar alteração da rotina' : 'Adicionar rotina diária'
+                }
+                disabled={
+                  isSaving ||
+                  isLoading ||
+                  !(templateDraft?.title ?? templateInput).trim()
+                }
+                onPress={() => void handleSaveTemplate()}
+                style={({ pressed }) => [
+                  styles.addButton,
+                  (isSaving ||
+                    isLoading ||
+                    !(templateDraft?.title ?? templateInput).trim()) &&
+                    styles.disabledButton,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Plus color={colors.background} size={19} />
+              </Pressable>
+            </View>
+            {templateDraft ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setTemplateDraft(null)}
+                style={styles.cancelEditButton}
+              >
+                <Text style={styles.cancelEditText}>Cancelar edição</Text>
+              </Pressable>
+            ) : null}
+            {templates.length > 0 ? (
+              <View style={styles.routineList}>
+                {templates.map((template, index) => (
+                  <View key={template.id}>
+                    {index > 0 ? <View style={styles.divider} /> : null}
+                    <View style={styles.routineRow}>
+                      <View style={styles.routineCopy}>
+                        <Text style={styles.routineTitle}>{template.title}</Text>
+                        <Text style={styles.routineStatus}>
+                          {template.isActive ? 'Todos os dias' : 'Pausada'}
+                        </Text>
+                      </View>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Editar rotina ${template.title}`}
+                        disabled={isSaving}
+                        onPress={() =>
+                          setTemplateDraft({
+                            id: template.id,
+                            title: template.title,
+                          })
+                        }
+                        style={({ pressed }) => [
+                          styles.routineAction,
+                          pressed && styles.pressed,
+                        ]}
+                      >
+                        <Pencil color={colors.gold} size={15} />
+                      </Pressable>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`${template.isActive ? 'Pausar' : 'Retomar'} rotina ${template.title}`}
+                        disabled={isSaving}
+                        onPress={() =>
+                          void handleTemplateActive(
+                            template.id,
+                            !template.isActive,
+                          )
+                        }
+                        style={({ pressed }) => [
+                          styles.routineAction,
+                          pressed && styles.pressed,
+                        ]}
+                      >
+                        {template.isActive ? (
+                          <Pause color={colors.textMuted} size={15} />
+                        ) : (
+                          <Play color={colors.cyan} size={15} />
+                        )}
+                      </Pressable>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            ) : null}
             {actionError ? (
               <Text accessibilityLiveRegion="polite" style={styles.errorText}>
                 {actionError}

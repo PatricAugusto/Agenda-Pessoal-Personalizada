@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { router } from 'expo-router';
 import { CalendarScreen } from '../CalendarScreen';
 import { HomeScreen } from '../HomeScreen';
+import { InsightsScreen } from '../InsightsScreen';
 import { PomodoroScreen } from '../PomodoroScreen';
 import { TodoScreen } from '../TodoScreen';
 import { useAppointments } from '../../providers/AppointmentsProvider';
@@ -32,6 +33,9 @@ const toggleTodo = jest.fn().mockResolvedValue(undefined);
 const removeTodo = jest.fn().mockResolvedValue(undefined);
 const setSelectedDate = jest.fn();
 const reloadTodos = jest.fn();
+const addTodoTemplate = jest.fn().mockResolvedValue(undefined);
+const updateTodoTemplate = jest.fn().mockResolvedValue(undefined);
+const setTodoTemplateActive = jest.fn().mockResolvedValue(undefined);
 
 const defaultPomodoroState = {
   phase: 'focus' as const,
@@ -58,13 +62,17 @@ const defaultPomodoroState = {
 beforeEach(() => {
   mockUseTodos.mockReturnValue({
     todos: [],
+    templates: [],
     selectedDate: formatDateKey(new Date()),
     isLoading: false,
     loadError: null,
     setSelectedDate,
     addTodo,
+    addTodoTemplate,
     toggleTodo,
     removeTodo,
+    updateTodoTemplate,
+    setTodoTemplateActive,
     reloadTodos,
   });
   mockUseAppointments.mockReturnValue({
@@ -94,6 +102,66 @@ describe('TodoScreen', () => {
     expect(screen.getByText('0 de 0 concluídas')).toBeTruthy();
   });
 
+  it('creates a daily routine and lets the user rename it', async () => {
+    mockUseTodos.mockReturnValue({
+      todos: [],
+      templates: [
+        {
+          id: 'template-1',
+          title: 'Estudar inglês',
+          isActive: true,
+          createdAt: 1,
+        },
+      ],
+      selectedDate: formatDateKey(new Date()),
+      isLoading: false,
+      loadError: null,
+      setSelectedDate,
+      addTodo,
+      addTodoTemplate,
+      toggleTodo,
+      removeTodo,
+      updateTodoTemplate,
+      setTodoTemplateActive,
+      reloadTodos,
+    });
+    await render(<TodoScreen />);
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Editar rotina Estudar inglês' }),
+    );
+    await fireEvent.changeText(
+      screen.getByLabelText('Nome da rotina diária'),
+      'Estudar italiano',
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Salvar alteração da rotina' }),
+    );
+
+    expect(updateTodoTemplate).toHaveBeenCalledWith(
+      'template-1',
+      'Estudar italiano',
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Pausar rotina Estudar inglês' }),
+    );
+    expect(setTodoTemplateActive).toHaveBeenCalledWith('template-1', false);
+  });
+
+  it('creates a reusable daily routine from its dedicated field', async () => {
+    await render(<TodoScreen />);
+
+    await fireEvent.changeText(
+      screen.getByLabelText('Nome da rotina diária'),
+      'Estudar inglês',
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Adicionar rotina diária' }),
+    );
+
+    expect(addTodoTemplate).toHaveBeenCalledWith('Estudar inglês');
+  });
+
   it('marks a task complete, deletes it, and can navigate to another day', async () => {
     mockUseTodos.mockReturnValue({
       todos: [
@@ -105,13 +173,17 @@ describe('TodoScreen', () => {
           createdAt: 1,
         },
       ],
+      templates: [],
       selectedDate: formatDateKey(new Date()),
       isLoading: false,
       loadError: null,
       setSelectedDate,
       addTodo,
+      addTodoTemplate,
       toggleTodo,
       removeTodo,
+      updateTodoTemplate,
+      setTodoTemplateActive,
       reloadTodos,
     });
     await render(<TodoScreen />);
@@ -207,6 +279,55 @@ describe('CalendarScreen', () => {
       pathname: '/new-appointment',
       params: { date: formatDateKey(new Date()) },
     });
+  });
+});
+
+describe('InsightsScreen', () => {
+  it('turns reviewed appointments into practical insights and charts', async () => {
+    mockUseAppointments.mockReturnValue({
+      appointments: [
+        makeAppointment({
+          date: formatDateKey(new Date()),
+          outcomeStatus: 'completed',
+          executedMinutes: 45,
+        }),
+        makeAppointment({
+          id: 'pending-review',
+          title: 'Estudar inglês',
+          date: formatDateKey(new Date()),
+        }),
+      ],
+      isLoading: false,
+      loadError: null,
+      addAppointment,
+      deleteAppointment,
+      updateAppointmentOutcome,
+      productivitySettings: { maxDailyMinutes: 360, maxMeetings: 3 },
+      updateProductivitySettings,
+      reloadAppointments,
+    });
+
+    await render(<InsightsScreen />);
+
+    expect(screen.getByText('Histórico de decisões e padrões')).toBeTruthy();
+    expect(screen.getByText('Construa seu histórico')).toBeTruthy();
+    expect(screen.getByText('Últimos dias revisados')).toBeTruthy();
+    expect(screen.getByText('Execução por dia')).toBeTruthy();
+    await fireEvent.press(
+      screen.getByRole('button', {
+        name: 'Registrar execução de Estudar inglês',
+      }),
+    );
+    await fireEvent.press(screen.getByText('Concluído'));
+    await waitFor(() => {
+      expect(updateAppointmentOutcome).toHaveBeenCalledWith(
+        'pending-review',
+        'completed',
+        60,
+      );
+    });
+    await fireEvent.press(screen.getByRole('button', { name: 'Insights' }));
+    expect(router.navigate).toHaveBeenCalledWith('/insights');
   });
 });
 

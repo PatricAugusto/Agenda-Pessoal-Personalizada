@@ -12,6 +12,11 @@ Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A 
 - Defina limites de horas e reuniões por dia. Os compromissos marcados como reunião entram no limite, e excessos geram uma recomendação do que reduzir.
 - A capacidade acumulada da semana compara o tempo planejado com o limite diário configurado.
 
+## Insights práticos
+
+- A tela **Insights** interpreta os compromissos revisados nos últimos 30 dias, com uma recomendação prática, comparação entre tempo planejado e executado e ritmo de execução por dia da semana.
+- Dias e compromissos sem revisão não são tratados como decisões concluídas; o app pede mais histórico antes de sugerir tendências.
+
 ## Calendário
 
 - Alterne entre as visualizações diária, semanal e mensal.
@@ -32,6 +37,7 @@ Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A 
 
 - A tela inicial substitui a antiga visão geral por uma lista de tarefas do dia.
 - Adicione tarefas, marque-as como concluídas ou exclua-as; o progresso é atualizado conforme você avança.
+- Salve uma **rotina diária** para gerar uma tarefa automaticamente em cada dia atual ou futuro. Edite o modelo para mudar o idioma ou o texto; tarefas concluídas e registros anteriores permanecem intactos. Rotinas podem ser pausadas e retomadas.
 - Use as setas para consultar tarefas de outros dias ou volte rapidamente para hoje.
 - As tarefas ficam salvas localmente em SQLite e continuam disponíveis ao reabrir o aplicativo.
 

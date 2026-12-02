@@ -5,7 +5,7 @@ import { BottomNavigation } from '../BottomNavigation';
 import { GlassCanvas, GlassSurface } from '../GlassSurface';
 
 describe('BottomNavigation', () => {
-  it('shows calendar, Pomodoro, and tasks and navigates to their routes', async () => {
+  it('shows the four tabs and navigates to their routes', async () => {
     await render(<BottomNavigation activeTab="todo" />);
 
     const tabs = screen.getAllByRole('button');
@@ -13,10 +13,12 @@ describe('BottomNavigation', () => {
       'Calendário',
       'Pomodoro',
       'Tarefas',
+      'Insights',
     ]);
     expect(screen.getByText('Calendário')).toBeTruthy();
     expect(screen.getByText('Pomodoro')).toBeTruthy();
     expect(screen.getByText('Tarefas')).toBeTruthy();
+    expect(screen.getByText('Insights')).toBeTruthy();
     expect(tabs[0].props.accessibilityState.selected).toBe(false);
     expect(tabs[2].props.accessibilityState.selected).toBe(true);
 
@@ -25,6 +27,9 @@ describe('BottomNavigation', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Calendário' }));
     expect(router.navigate).toHaveBeenCalledWith('/calendar');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Insights' }));
+    expect(router.navigate).toHaveBeenCalledWith('/insights');
   });
 });
 

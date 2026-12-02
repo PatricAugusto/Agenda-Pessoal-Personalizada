@@ -4,7 +4,7 @@ import { colors } from '../theme/colors';
 export const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    paddingHorizontal: 16,
+    paddingHorizontal: 6,
     paddingTop: 8,
     paddingBottom: 6,
     marginHorizontal: 14,
@@ -12,8 +12,8 @@ export const styles = StyleSheet.create({
   },
   tab: {
     flex: 1,
-    minHeight: 48,
-    flexDirection: 'row',
+    minHeight: 52,
+    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 12,
@@ -25,9 +25,9 @@ export const styles = StyleSheet.create({
   },
   label: {
     flexShrink: 1,
-    marginLeft: 6,
+    marginTop: 3,
     color: colors.textMuted,
-    fontSize: 11,
+    fontSize: 9,
     fontWeight: '600',
   },
   activeLabel: {
