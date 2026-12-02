@@ -3,6 +3,7 @@ import {
   createTodoFromTemplate,
   deleteTodo,
   ensureTodoTemplatesForDate,
+  getTodoHistory,
   getTodosForDate,
   getTodoTemplates,
   insertTodo,
@@ -81,6 +82,22 @@ describe('daily todo persistence', () => {
     );
     await expect(getTodosForDate(db, '2026-02-30')).rejects.toThrow(
       'A data informada para as tarefas é inválida.',
+    );
+  });
+
+  it('loads task history for the selected 30-day window', async () => {
+    const db = makeDatabase();
+    jest.mocked(db.getAllAsync).mockResolvedValue([]);
+
+    await expect(getTodoHistory(db, '2026-12-02')).resolves.toEqual([]);
+
+    expect(db.getAllAsync).toHaveBeenCalledWith(
+      expect.stringContaining('WHERE date >= ? AND date <= ?'),
+      '2026-11-03',
+      '2026-12-02',
+    );
+    await expect(getTodoHistory(db, '2026-02-30')).rejects.toThrow(
+      'A data informada para o histórico é inválida.',
     );
   });
 

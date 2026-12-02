@@ -14,6 +14,19 @@ export const styles = StyleSheet.create({
     left: 0,
     backgroundColor: colors.background,
   },
+  sigilWatermark: {
+    position: 'absolute',
+    opacity: 0.045,
+  },
+  upperSigil: {
+    top: '12%',
+    right: -205,
+  },
+  lowerSigil: {
+    bottom: '17%',
+    left: -155,
+    opacity: 0.03,
+  },
   glow: {
     position: 'absolute',
     width: 280,

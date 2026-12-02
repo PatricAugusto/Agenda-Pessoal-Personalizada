@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { styles } from '../styles/glass.styles';
+import { ArkaSigil } from './ArkaSigil';
 
 const BlurTargetContext = createContext<
   RefObject<ComponentRef<typeof View> | null> | null
@@ -21,6 +22,22 @@ export function GlassCanvas({ children }: PropsWithChildren) {
     <View style={styles.canvas}>
       <BlurTargetView ref={blurTarget} style={StyleSheet.absoluteFill}>
         <View style={styles.backdrop} />
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          style={[styles.sigilWatermark, styles.upperSigil]}
+        >
+          <ArkaSigil size={440} />
+        </View>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          style={[styles.sigilWatermark, styles.lowerSigil]}
+        >
+          <ArkaSigil size={320} />
+        </View>
         <View style={[styles.glow, styles.topGlow]} />
         <View style={[styles.glow, styles.bottomGlow]} />
         <View style={[styles.glow, styles.goldGlow]} />

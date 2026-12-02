@@ -15,7 +15,9 @@ Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A 
 ## Insights práticos
 
 - A tela **Insights** interpreta os compromissos revisados nos últimos 30 dias, com uma recomendação prática, comparação entre tempo planejado e executado e ritmo de execução por dia da semana.
+- O dashboard do To-do complementa os insights com taxa de conclusão, dias ativos e tarefas recorrentes no mesmo período.
 - Dias e compromissos sem revisão não são tratados como decisões concluídas; o app pede mais histórico antes de sugerir tendências.
+- O fundo compartilhado usa sigilos decorativos de baixa opacidade para reforçar a identidade arcano-tech sem competir com o conteúdo.
 
 ## Calendário
 

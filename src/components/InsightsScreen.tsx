@@ -10,11 +10,14 @@ import {
   type AppointmentOutcome,
 } from '../lib/appointments';
 import { getExecutedMinutesForOutcome } from '../lib/appointmentOutcomes';
+import { calculateTodoHistoryInsights } from '../lib/todoHistory';
 import { useAppointments } from '../providers/AppointmentsProvider';
+import { useTodos } from '../providers/TodosProvider';
 import { colors } from '../theme/colors';
 import { styles } from '../styles/insights.styles';
 import { AppointmentOutcomeModal } from './home/AppointmentOutcomeModal';
 import { AppointmentReviewList } from './home/AppointmentReviewList';
+import { TodoHistoryDashboard } from './insights/TodoHistoryDashboard';
 import { ArkaBrand } from './ArkaBrand';
 import { BottomNavigation } from './BottomNavigation';
 import { GlassCanvas, GlassSurface } from './GlassSurface';
@@ -38,6 +41,13 @@ export function InsightsScreen() {
     reloadAppointments,
     updateAppointmentOutcome,
   } = useAppointments();
+  const {
+    historyTodos,
+    isHistoryLoading,
+    historyError,
+    templates,
+    reloadTodos,
+  } = useTodos();
   const [selectedAppointment, setSelectedAppointment] =
     useState<Appointment | null>(null);
   const [selectedOutcome, setSelectedOutcome] =
@@ -53,6 +63,14 @@ export function InsightsScreen() {
         parseDateKey(todayKey) ?? new Date(),
       ),
     [appointments, todayKey],
+  );
+  const todoInsights = useMemo(
+    () =>
+      calculateTodoHistoryInsights(
+        historyTodos,
+        parseDateKey(todayKey) ?? new Date(),
+      ),
+    [historyTodos, todayKey],
   );
   const recentMaximum = Math.max(
     1,
@@ -149,6 +167,16 @@ export function InsightsScreen() {
               aconteceu.
             </Text>
           </View>
+
+          <TodoHistoryDashboard
+            activeRoutineCount={
+              templates.filter((template) => template.isActive).length
+            }
+            error={historyError}
+            insights={todoInsights}
+            isLoading={isHistoryLoading}
+            onRetry={reloadTodos}
+          />
 
           {loadError ? (
             <GlassSurface style={styles.emptyCard}>

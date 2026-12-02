@@ -25,6 +25,7 @@ interface TodoTemplateRow extends Omit<TodoTemplate, 'isActive'> {
 }
 
 const maximumTodoTitleLength = 120;
+export const todoHistoryDays = 30;
 
 function normalizeTitle(title: string) {
   const normalizedTitle = title.trim();
@@ -50,6 +51,28 @@ export async function getTodosForDate(db: SQLiteDatabase, date: string) {
     date,
   );
 
+  return rows.map((row) => ({ ...row, isCompleted: row.isCompleted === 1 }));
+}
+
+export async function getTodoHistory(
+  db: SQLiteDatabase,
+  throughDate: string,
+) {
+  const parsedDate = parseDateKey(throughDate);
+  if (!parsedDate) {
+    throw new Error('A data informada para o histórico é inválida.');
+  }
+
+  const firstDay = new Date(parsedDate);
+  firstDay.setDate(firstDay.getDate() - todoHistoryDays + 1);
+  const rows = await db.getAllAsync<TodoRow>(
+    `SELECT id, title, date, is_completed AS isCompleted, created_at AS createdAt
+     FROM todos
+     WHERE date >= ? AND date <= ?
+     ORDER BY date, created_at, id`,
+    formatDateKey(firstDay),
+    throughDate,
+  );
   return rows.map((row) => ({ ...row, isCompleted: row.isCompleted === 1 }));
 }
 

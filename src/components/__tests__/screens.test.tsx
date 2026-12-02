@@ -62,6 +62,9 @@ const defaultPomodoroState = {
 beforeEach(() => {
   mockUseTodos.mockReturnValue({
     todos: [],
+    historyTodos: [],
+    isHistoryLoading: false,
+    historyError: null,
     templates: [],
     selectedDate: formatDateKey(new Date()),
     isLoading: false,
@@ -105,6 +108,9 @@ describe('TodoScreen', () => {
   it('creates a daily routine and lets the user rename it', async () => {
     mockUseTodos.mockReturnValue({
       todos: [],
+      historyTodos: [],
+      isHistoryLoading: false,
+      historyError: null,
       templates: [
         {
           id: 'template-1',
@@ -173,6 +179,9 @@ describe('TodoScreen', () => {
           createdAt: 1,
         },
       ],
+      historyTodos: [],
+      isHistoryLoading: false,
+      historyError: null,
       templates: [],
       selectedDate: formatDateKey(new Date()),
       isLoading: false,
@@ -284,6 +293,48 @@ describe('CalendarScreen', () => {
 
 describe('InsightsScreen', () => {
   it('turns reviewed appointments into practical insights and charts', async () => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    mockUseTodos.mockReturnValue({
+      todos: [],
+      historyTodos: [
+        {
+          id: 'todo-done',
+          title: 'Estudar italiano',
+          date: formatDateKey(new Date()),
+          isCompleted: true,
+          createdAt: 1,
+        },
+        {
+          id: 'todo-pending',
+          title: 'Estudar italiano',
+          date: formatDateKey(yesterday),
+          isCompleted: false,
+          createdAt: 2,
+        },
+      ],
+      isHistoryLoading: false,
+      historyError: null,
+      templates: [
+        {
+          id: 'template-1',
+          title: 'Estudar italiano',
+          isActive: true,
+          createdAt: 1,
+        },
+      ],
+      selectedDate: formatDateKey(new Date()),
+      isLoading: false,
+      loadError: null,
+      setSelectedDate,
+      addTodo,
+      addTodoTemplate,
+      toggleTodo,
+      removeTodo,
+      updateTodoTemplate,
+      setTodoTemplateActive,
+      reloadTodos,
+    });
     mockUseAppointments.mockReturnValue({
       appointments: [
         makeAppointment({
@@ -310,6 +361,9 @@ describe('InsightsScreen', () => {
     await render(<InsightsScreen />);
 
     expect(screen.getByText('Histórico de decisões e padrões')).toBeTruthy();
+    expect(screen.getByText('Seu ritmo no To-do')).toBeTruthy();
+    expect(screen.getByText('Tarefas mais recorrentes')).toBeTruthy();
+    expect(screen.getByText('1 de 2 concluídas')).toBeTruthy();
     expect(screen.getByText('Construa seu histórico')).toBeTruthy();
     expect(screen.getByText('Últimos dias revisados')).toBeTruthy();
     expect(screen.getByText('Execução por dia')).toBeTruthy();
