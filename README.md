@@ -4,9 +4,10 @@ Identidade arcano-tech: sigilos geométricos, circuitos rúnicos e brilho de ene
 
 Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A interface de Arka usa superfícies translúcidas, marcas douradas e ciano funcional para destacar estados ativos.
 
-## Início e capacidade
+## Tela inicial e capacidade
 
-- A tela inicial mostra a eficiência diária: minutos executados em relação ao tempo planejado, com o desvio e os compromissos que ainda aguardam fechamento.
+- Ao abrir, a tela inicial apresenta o sigilo geométrico animado e atalhos para o calendário e as tarefas.
+- A visão diária mostra a eficiência: minutos executados em relação ao tempo planejado, com o desvio e os compromissos que ainda aguardam fechamento.
 - Ao fechar um compromisso, registre se foi concluído, parcial (com os minutos executados) ou desfeito.
 - A média dos últimos dias considera apenas dias revisados; a tela também sinaliza quando a agenda passa de 90% da capacidade.
 - Defina limites de horas e reuniões por dia. Os compromissos marcados como reunião entram no limite, e excessos geram uma recomendação do que reduzir.
