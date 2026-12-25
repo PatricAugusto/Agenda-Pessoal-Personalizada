@@ -36,6 +36,7 @@ jest.mock('lucide-react-native', () => {
 });
 
 jest.mock('expo-router', () => ({
+  useFocusEffect: jest.fn(),
   router: {
     navigate: jest.fn(),
     push: jest.fn(),

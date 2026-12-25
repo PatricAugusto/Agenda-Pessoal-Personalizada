@@ -4,6 +4,12 @@ Identidade arcano-tech: sigilos geométricos, circuitos rúnicos e brilho de ene
 
 Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A interface de Arka usa superfícies translúcidas, marcas douradas e ciano funcional para destacar estados ativos.
 
+## Navegação
+
+- Deslize para os lados para alternar entre Início, Calendário, Pomodoro, Tarefas e Insights.
+- Os pontos no topo mostram a tela atual e permitem ir direto a qualquer uma delas.
+- No Android, o botão voltar retorna ao Início antes de sair do app.
+
 ## Tela inicial e capacidade
 
 - Ao abrir, a tela inicial apresenta o sigilo geométrico animado e atalhos para o calendário e as tarefas.

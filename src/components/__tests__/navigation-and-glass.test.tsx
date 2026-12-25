@@ -1,45 +1,41 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
 import { Text } from 'react-native';
-import EntryRoute from '../../app/index';
-import { BottomNavigation } from '../BottomNavigation';
+import { PagerContext } from '../../providers/PagerProvider';
+import { WelcomeScreen } from '../WelcomeScreen';
+import { PagerIndicator } from '../PagerIndicator';
 import { GlassCanvas, GlassSurface } from '../GlassSurface';
 
-describe('BottomNavigation', () => {
-  it('shows the five tabs and navigates to their routes', async () => {
-    await render(<BottomNavigation activeTab="home" />);
+describe('PagerIndicator', () => {
+  it('shows the current page name and selects the other pages', async () => {
+    const onSelectPage = jest.fn();
+    await render(
+      <PagerIndicator activePage="home" onSelectPage={onSelectPage} />,
+    );
 
-    const tabs = screen.getAllByRole('button');
-    expect(tabs.map((tab) => tab.props.accessibilityLabel)).toEqual([
+    const dots = screen.getAllByRole('button');
+    expect(dots.map((dot) => dot.props.accessibilityLabel)).toEqual([
       'Início',
       'Calendário',
       'Pomodoro',
       'Tarefas',
       'Insights',
     ]);
-    expect(tabs[0].props.accessibilityState.selected).toBe(true);
-    expect(screen.getByText('Calendário')).toBeTruthy();
-    expect(screen.getByText('Pomodoro')).toBeTruthy();
-    expect(screen.getByText('Tarefas')).toBeTruthy();
-    expect(screen.getByText('Insights')).toBeTruthy();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Início' }));
-    expect(router.navigate).toHaveBeenCalledWith('/');
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Calendário' }));
-    expect(router.navigate).toHaveBeenCalledWith('/calendar');
+    expect(dots[0].props.accessibilityState.selected).toBe(true);
+    expect(screen.getByText('Início')).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Tarefas' }));
-    expect(router.navigate).toHaveBeenCalledWith('/todo');
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Insights' }));
-    expect(router.navigate).toHaveBeenCalledWith('/insights');
+    expect(onSelectPage).toHaveBeenCalledWith('todo');
   });
 });
 
 describe('WelcomeScreen', () => {
   it('presents the animated entry screen and shortcuts', async () => {
-    await render(<EntryRoute />);
+    const goToPage = jest.fn();
+    await render(
+      <PagerContext.Provider value={{ goToPage }}>
+        <WelcomeScreen />
+      </PagerContext.Provider>,
+    );
 
     expect(screen.getByText('SEU ESPAÇO, SEU RITMO')).toBeTruthy();
     expect(screen.getByText('Com intenção.')).toBeTruthy();
@@ -49,12 +45,12 @@ describe('WelcomeScreen', () => {
     ).toBeTruthy();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Abrir calendário' }));
-    expect(router.navigate).toHaveBeenCalledWith('/calendar');
+    expect(goToPage).toHaveBeenCalledWith('calendar');
 
     await fireEvent.press(
       screen.getByRole('button', { name: 'Ver minhas tarefas' }),
     );
-    expect(router.navigate).toHaveBeenCalledWith('/todo');
+    expect(goToPage).toHaveBeenCalledWith('todo');
   });
 });
 

@@ -8,10 +8,7 @@ import {
   Plus,
 } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArkaBrand } from './ArkaBrand';
-import { BottomNavigation } from './BottomNavigation';
-import { GlassCanvas } from './GlassSurface';
 import {
   MonthCalendar,
   SelectedDateCard,
@@ -65,170 +62,167 @@ export function CalendarScreen() {
   }
 
   return (
-    <GlassCanvas>
-      <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.header}>
-            <ArkaBrand />
-            <View style={styles.status}>
-              <View style={styles.statusDot} />
-              <Text style={styles.statusText}>LOCAL</Text>
-            </View>
+    <View style={styles.safeArea}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.header}>
+          <ArkaBrand />
+          <View style={styles.status}>
+            <View style={styles.statusDot} />
+            <Text style={styles.statusText}>LOCAL</Text>
           </View>
+        </View>
 
-          <View style={styles.intro}>
-            <Text style={styles.introEyebrow}>CARTOGRAFIA TEMPORAL</Text>
-            <Text style={styles.title}>Calendário</Text>
-            <Text style={styles.subtitle}>
-              Uma visão clara do seu tempo, do dia ao mês.
-            </Text>
-          </View>
+        <View style={styles.intro}>
+          <Text style={styles.introEyebrow}>CARTOGRAFIA TEMPORAL</Text>
+          <Text style={styles.title}>Calendário</Text>
+          <Text style={styles.subtitle}>
+            Uma visão clara do seu tempo, do dia ao mês.
+          </Text>
+        </View>
 
-          <View style={styles.modeSelector}>
-            {calendarModes.map((item) => {
-              const isSelected = mode === item.id;
+        <View style={styles.modeSelector}>
+          {calendarModes.map((item) => {
+            const isSelected = mode === item.id;
 
-              return (
-                <Pressable
-                  key={item.id}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isSelected }}
-                  onPress={() => setMode(item.id)}
-                  style={({ pressed }) => [
-                    styles.modeButton,
-                    isSelected && styles.selectedModeButton,
-                    pressed && styles.pressed,
+            return (
+              <Pressable
+                key={item.id}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
+                onPress={() => setMode(item.id)}
+                style={({ pressed }) => [
+                  styles.modeButton,
+                  isSelected && styles.selectedModeButton,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.modeButtonText,
+                    isSelected && styles.selectedModeButtonText,
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.modeButtonText,
-                      isSelected && styles.selectedModeButtonText,
-                    ]}
-                  >
-                    {item.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          <View style={styles.periodToolbar}>
-            <View style={styles.periodTitleContainer}>
-              <Text style={styles.periodEyebrow}>
-                {mode === 'month'
-                  ? 'VISÃO MENSAL'
-                  : mode === 'week'
-                    ? 'VISÃO SEMANAL'
-                    : 'VISÃO DIÁRIA'}
-              </Text>
-              <Text numberOfLines={1} style={styles.periodTitle}>
-                {periodLabel(selectedDate, mode)}
-              </Text>
-            </View>
-            <View style={styles.periodActions}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Período anterior"
-                onPress={() => navigatePeriod(-1)}
-                style={({ pressed }) => [
-                  styles.arrowButton,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <ChevronLeft color={colors.text} size={19} />
+                  {item.label}
+                </Text>
               </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Próximo período"
-                onPress={() => navigatePeriod(1)}
-                style={({ pressed }) => [
-                  styles.arrowButton,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <ChevronRight color={colors.text} size={19} />
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setSelectedDate(atMidnight(new Date()))}
-                style={({ pressed }) => [
-                  styles.todayButton,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text style={styles.todayButtonText}>Hoje</Text>
-              </Pressable>
-            </View>
-          </View>
+            );
+          })}
+        </View>
 
-          {mode === 'month' ? (
-            <MonthCalendar
-              selectedDate={selectedDate}
-              todayKey={todayKey}
-              appointmentsByDate={appointmentsByDate}
-              onSelectDate={setSelectedDate}
-            />
-          ) : null}
-          {mode === 'week' ? (
-            <WeekCalendar
-              selectedDate={selectedDate}
-              todayKey={todayKey}
-              appointmentsByDate={appointmentsByDate}
-              onSelectDate={setSelectedDate}
-            />
-          ) : null}
-          {mode !== 'day' ? (
-            <View style={styles.calendarLegend}>
-              <View style={styles.calendarLegendDot} />
-              <Text style={styles.calendarLegendText}>Dia com compromisso</Text>
-            </View>
-          ) : null}
-          {mode === 'day' ? (
-            <SelectedDateCard date={selectedDate} todayKey={todayKey} />
-          ) : null}
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Agendar compromisso"
-            onPress={() =>
-              router.push({
-                pathname: '/new-appointment',
-                params: { date: calendarDateKey(selectedDate) },
-              })
-            }
-            style={({ pressed }) => [
-              styles.createAppointmentButton,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Plus color={colors.background} size={17} strokeWidth={2.5} />
-            <Text style={styles.createAppointmentButtonText}>
-              Agendar compromisso
+        <View style={styles.periodToolbar}>
+          <View style={styles.periodTitleContainer}>
+            <Text style={styles.periodEyebrow}>
+              {mode === 'month'
+                ? 'VISÃO MENSAL'
+                : mode === 'week'
+                  ? 'VISÃO SEMANAL'
+                  : 'VISÃO DIÁRIA'}
             </Text>
-          </Pressable>
-
-          <SelectedDayAgenda
-            date={selectedDate}
-            appointments={appointments}
-            isLoading={isLoading}
-            loadError={loadError}
-            onRetry={reloadAppointments}
-          />
-
-          <View style={styles.footer}>
-            <Clock3 color={colors.textMuted} size={14} />
-            <Text style={styles.footerText}>UM DIA DE CADA VEZ</Text>
-            <View style={styles.footerLine} />
-            {Constants.expoConfig?.version ? (
-              <Text style={styles.footerVersion}>
-                v{Constants.expoConfig.version}
-              </Text>
-            ) : null}
+            <Text numberOfLines={1} style={styles.periodTitle}>
+              {periodLabel(selectedDate, mode)}
+            </Text>
           </View>
-        </ScrollView>
-        <BottomNavigation activeTab="calendar" />
-      </SafeAreaView>
-    </GlassCanvas>
+          <View style={styles.periodActions}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Período anterior"
+              onPress={() => navigatePeriod(-1)}
+              style={({ pressed }) => [
+                styles.arrowButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <ChevronLeft color={colors.text} size={19} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Próximo período"
+              onPress={() => navigatePeriod(1)}
+              style={({ pressed }) => [
+                styles.arrowButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <ChevronRight color={colors.text} size={19} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setSelectedDate(atMidnight(new Date()))}
+              style={({ pressed }) => [
+                styles.todayButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={styles.todayButtonText}>Hoje</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {mode === 'month' ? (
+          <MonthCalendar
+            selectedDate={selectedDate}
+            todayKey={todayKey}
+            appointmentsByDate={appointmentsByDate}
+            onSelectDate={setSelectedDate}
+          />
+        ) : null}
+        {mode === 'week' ? (
+          <WeekCalendar
+            selectedDate={selectedDate}
+            todayKey={todayKey}
+            appointmentsByDate={appointmentsByDate}
+            onSelectDate={setSelectedDate}
+          />
+        ) : null}
+        {mode !== 'day' ? (
+          <View style={styles.calendarLegend}>
+            <View style={styles.calendarLegendDot} />
+            <Text style={styles.calendarLegendText}>Dia com compromisso</Text>
+          </View>
+        ) : null}
+        {mode === 'day' ? (
+          <SelectedDateCard date={selectedDate} todayKey={todayKey} />
+        ) : null}
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Agendar compromisso"
+          onPress={() =>
+            router.push({
+              pathname: '/new-appointment',
+              params: { date: calendarDateKey(selectedDate) },
+            })
+          }
+          style={({ pressed }) => [
+            styles.createAppointmentButton,
+            pressed && styles.pressed,
+          ]}
+        >
+          <Plus color={colors.background} size={17} strokeWidth={2.5} />
+          <Text style={styles.createAppointmentButtonText}>
+            Agendar compromisso
+          </Text>
+        </Pressable>
+
+        <SelectedDayAgenda
+          date={selectedDate}
+          appointments={appointments}
+          isLoading={isLoading}
+          loadError={loadError}
+          onRetry={reloadAppointments}
+        />
+
+        <View style={styles.footer}>
+          <Clock3 color={colors.textMuted} size={14} />
+          <Text style={styles.footerText}>UM DIA DE CADA VEZ</Text>
+          <View style={styles.footerLine} />
+          {Constants.expoConfig?.version ? (
+            <Text style={styles.footerVersion}>
+              v{Constants.expoConfig.version}
+            </Text>
+          ) : null}
+        </View>
+      </ScrollView>
+    </View>
   );
 }

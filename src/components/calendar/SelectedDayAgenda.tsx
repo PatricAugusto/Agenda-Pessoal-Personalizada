@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { router } from 'expo-router';
 import {
   CalendarDays,
   Clock3,
@@ -10,6 +9,7 @@ import { Alert, Platform, Pressable, Text, View } from 'react-native';
 import type { Appointment } from '../../lib/appointments';
 import { formatDateKey } from '../../lib/appointments';
 import { useAppointments } from '../../providers/AppointmentsProvider';
+import { usePager } from '../../providers/PagerProvider';
 import { usePomodoro } from '../../providers/PomodoroProvider';
 import { styles } from '../../styles/calendar.styles';
 import { colors } from '../../theme/colors';
@@ -31,6 +31,7 @@ export function SelectedDayAgenda({
 }) {
   const { deleteAppointment } = useAppointments();
   const { startFocus, isSettingsLoading } = usePomodoro();
+  const { goToPage } = usePager();
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const isToday = calendarDateKey(date) === formatDateKey(atMidnight(new Date()));
   const selectedDayLabel = new Intl.DateTimeFormat('pt-BR', {
@@ -137,7 +138,7 @@ export function SelectedDayAgenda({
                         id: appointment.id,
                         title: appointment.title,
                       });
-                      router.navigate('/pomodoro');
+                      goToPage('pomodoro');
                     }}
                     style={({ pressed }) => [
                       styles.focusAppointmentButton,

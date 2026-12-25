@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
 import { useAppointments } from '../../../providers/AppointmentsProvider';
+import { usePager } from '../../../providers/PagerProvider';
 import { usePomodoro } from '../../../providers/PomodoroProvider';
 import { makeAppointment } from '../../../test/fixtures';
 import {
@@ -14,6 +14,11 @@ import {
   monthDates,
 } from '../calendarUtils';
 
+jest.mock('../../../providers/PagerProvider', () => ({
+  usePager: jest.fn(),
+}));
+
+const goToPage = jest.fn();
 const mockUseAppointments = jest.mocked(useAppointments);
 const mockUsePomodoro = jest.mocked(usePomodoro);
 const selectedDate = new Date(2026, 10, 18);
@@ -31,6 +36,7 @@ beforeEach(() => {
     updateProductivitySettings: jest.fn(),
     reloadAppointments: jest.fn(),
   });
+  jest.mocked(usePager).mockReturnValue({ goToPage });
   mockUsePomodoro.mockReturnValue({
     phase: 'focus',
     remainingSeconds: 25 * 60,
@@ -158,6 +164,6 @@ describe('SelectedDayAgenda', () => {
       id: appointment.id,
       title: appointment.title,
     });
-    expect(router.navigate).toHaveBeenCalledWith('/pomodoro');
+    expect(goToPage).toHaveBeenCalledWith('pomodoro');
   });
 });

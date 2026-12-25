@@ -1,3 +1,3 @@
-import { WelcomeScreen } from '../components/WelcomeScreen';
+import { PagerScreen } from '../components/PagerScreen';
 
-export default WelcomeScreen;
+export default PagerScreen;

@@ -10,7 +10,6 @@ import { DailyCapacityCard } from './home/DailyCapacityCard';
 import { DailyEfficiencyCard } from './home/DailyEfficiencyCard';
 import { WeeklyLoadCard } from './home/WeeklyLoadCard';
 import { ArkaBrand } from './ArkaBrand';
-import { BottomNavigation } from './BottomNavigation';
 import { GlassCanvas, GlassSurface } from './GlassSurface';
 import {
   formatDateKey,
@@ -26,10 +25,12 @@ import {
   calculateWeeklyPlannedMinutes,
 } from '../lib/productivityMetrics';
 import { useAppointments } from '../providers/AppointmentsProvider';
+import { usePager } from '../providers/PagerProvider';
 import { styles } from '../styles/home.styles';
 import { colors } from '../theme/colors';
 
 export function HomeScreen() {
+  const { goToPage } = usePager();
   const {
     appointments,
     isLoading,
@@ -284,7 +285,7 @@ export function HomeScreen() {
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              onPress={() => router.navigate('/calendar')}
+              onPress={() => goToPage('calendar')}
               style={({ pressed }) => [
                 styles.secondaryShortcut,
                 pressed && styles.pressed,
@@ -301,7 +302,6 @@ export function HomeScreen() {
             <Text style={styles.footerVersion}>ARKA</Text>
           </View>
         </ScrollView>
-        <BottomNavigation activeTab="todo" />
 
         <AppointmentOutcomeModal
           appointment={selectedAppointment}

@@ -380,8 +380,6 @@ describe('InsightsScreen', () => {
         60,
       );
     });
-    await fireEvent.press(screen.getByRole('button', { name: 'Insights' }));
-    expect(router.navigate).toHaveBeenCalledWith('/insights');
   });
 });
 

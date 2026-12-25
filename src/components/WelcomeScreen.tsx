@@ -7,17 +7,16 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { CalendarDays, ChevronRight, ListChecks } from 'lucide-react-native';
-import { router } from 'expo-router';
+import { usePager } from '../providers/PagerProvider';
 import { styles } from '../styles/welcome.styles';
 import { colors } from '../theme/colors';
 import { ArkaBrand } from './ArkaBrand';
 import { ArkaSigil } from './ArkaSigil';
-import { BottomNavigation } from './BottomNavigation';
-import { GlassCanvas, GlassSurface } from './GlassSurface';
+import { GlassSurface } from './GlassSurface';
 
 export function WelcomeScreen() {
+  const { goToPage } = usePager();
   const [rotation] = useState(() => new Animated.Value(0));
   const [counterRotation] = useState(() => new Animated.Value(0));
   const [pulse] = useState(() => new Animated.Value(0));
@@ -78,97 +77,93 @@ export function WelcomeScreen() {
   });
 
   return (
-    <GlassCanvas>
-      <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
-        <ScrollView
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
+    <View style={styles.safeArea}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <ArkaBrand />
+          <View style={styles.statusBadge}>
+            <View style={styles.statusDot} />
+            <Text style={styles.statusText}>SISTEMA ATIVO</Text>
+          </View>
+        </View>
+
+        <View style={styles.intro}>
+          <Text style={styles.eyebrow}>SEU ESPAÇO, SEU RITMO</Text>
+          <Text style={styles.title}>
+            Um dia de cada vez.
+            {'\n'}
+            <Text style={styles.titleAccent}>Com intenção.</Text>
+          </Text>
+          <Text style={styles.subtitle}>
+            Organize o que importa e transforme planos em presença.
+          </Text>
+        </View>
+
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          style={styles.sigilStage}
         >
-          <View style={styles.header}>
-            <ArkaBrand />
-            <View style={styles.statusBadge}>
-              <View style={styles.statusDot} />
-              <Text style={styles.statusText}>SISTEMA ATIVO</Text>
-            </View>
-          </View>
-
-          <View style={styles.intro}>
-            <Text style={styles.eyebrow}>SEU ESPAÇO, SEU RITMO</Text>
-            <Text style={styles.title}>
-              Um dia de cada vez.
-              {'\n'}
-              <Text style={styles.titleAccent}>Com intenção.</Text>
-            </Text>
-            <Text style={styles.subtitle}>
-              Organize o que importa e transforme planos em presença.
-            </Text>
-          </View>
-
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            pointerEvents="none"
-            style={styles.sigilStage}
+          <Animated.View
+            style={[
+              styles.outerOrbit,
+              { transform: [{ rotate: outerRotation }] },
+            ]}
           >
-            <Animated.View
-              style={[
-                styles.outerOrbit,
-                { transform: [{ rotate: outerRotation }] },
-              ]}
-            >
-              <View style={styles.goldMarker} />
-              <View style={styles.cyanMarker} />
-            </Animated.View>
-            <Animated.View
-              style={[
-                styles.innerOrbit,
-                { transform: [{ rotate: innerRotation }], opacity: glowOpacity },
-              ]}
-            >
-              <View style={styles.orbitDiamond} />
-            </Animated.View>
-            <Animated.View style={{ opacity: glowOpacity }}>
-              <ArkaSigil size={184} />
-            </Animated.View>
-          </View>
+            <View style={styles.goldMarker} />
+            <View style={styles.cyanMarker} />
+          </Animated.View>
+          <Animated.View
+            style={[
+              styles.innerOrbit,
+              { transform: [{ rotate: innerRotation }], opacity: glowOpacity },
+            ]}
+          >
+            <View style={styles.orbitDiamond} />
+          </Animated.View>
+          <Animated.View style={{ opacity: glowOpacity }}>
+            <ArkaSigil size={184} />
+          </Animated.View>
+        </View>
 
-          <GlassSurface style={styles.mantra}>
-            <Text style={styles.mantraEyebrow}>ALINHE · ESCOLHA · REALIZE</Text>
-            <Text style={styles.mantraText}>
-              Clareza para o agora. Espaço para o que vem.
-            </Text>
-          </GlassSurface>
+        <GlassSurface style={styles.mantra}>
+          <Text style={styles.mantraEyebrow}>ALINHE · ESCOLHA · REALIZE</Text>
+          <Text style={styles.mantraText}>
+            Clareza para o agora. Espaço para o que vem.
+          </Text>
+        </GlassSurface>
 
-          <View style={styles.actions}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.navigate('/calendar')}
-              style={({ pressed }) => [
-                styles.primaryAction,
-                pressed && styles.pressed,
-              ]}
-            >
-              <CalendarDays color={colors.background} size={18} />
-              <Text style={styles.primaryActionText}>Abrir calendário</Text>
-              <ChevronRight color={colors.background} size={17} />
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.navigate('/todo')}
-              style={({ pressed }) => [
-                styles.secondaryAction,
-                pressed && styles.pressed,
-              ]}
-            >
-              <ListChecks color={colors.cyan} size={17} />
-              <Text style={styles.secondaryActionText}>Ver minhas tarefas</Text>
-              <ChevronRight color={colors.cyan} size={16} />
-            </Pressable>
-          </View>
-        </ScrollView>
-
-        <BottomNavigation activeTab="home" />
-      </SafeAreaView>
-    </GlassCanvas>
+        <View style={styles.actions}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => goToPage('calendar')}
+            style={({ pressed }) => [
+              styles.primaryAction,
+              pressed && styles.pressed,
+            ]}
+          >
+            <CalendarDays color={colors.background} size={18} />
+            <Text style={styles.primaryActionText}>Abrir calendário</Text>
+            <ChevronRight color={colors.background} size={17} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => goToPage('todo')}
+            style={({ pressed }) => [
+              styles.secondaryAction,
+              pressed && styles.pressed,
+            ]}
+          >
+            <ListChecks color={colors.cyan} size={17} />
+            <Text style={styles.secondaryActionText}>Ver minhas tarefas</Text>
+            <ChevronRight color={colors.cyan} size={16} />
+          </Pressable>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
