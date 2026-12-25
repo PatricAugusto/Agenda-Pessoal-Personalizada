@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { colors } from '../theme/colors';
-import { displayFont } from '../theme/typography';
+import { fonts } from '../theme/typography';
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -11,77 +11,104 @@ export const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
-    alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 28,
-    paddingTop: 12,
-    paddingBottom: 32,
+    gap: 28,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 24,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+  },
+  dayNumber: {
+    color: colors.accent,
+    fontFamily: fonts.display,
+    fontSize: 120,
+    lineHeight: 124,
   },
   date: {
-    color: colors.textMuted,
+    color: colors.text,
+    fontFamily: fonts.monoBold,
     fontSize: 14,
+    textTransform: 'uppercase',
   },
-  sigilStage: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginVertical: 24,
-  },
-  outerOrbit: {
-    position: 'absolute',
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-  },
-  innerOrbit: {
-    position: 'absolute',
-    borderWidth: 1,
-    borderColor: colors.cyanGlow,
-  },
-  marker: {
-    position: 'absolute',
-    top: -4,
-    left: '50%',
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: colors.gold,
-  },
-  cyanMarker: {
-    top: undefined,
-    bottom: -3,
-    width: 5,
-    height: 5,
-    backgroundColor: colors.cyan,
-  },
-  footer: {
-    alignItems: 'center',
-    alignSelf: 'stretch',
+  month: {
+    color: colors.textMuted,
+    fontFamily: fonts.mono,
+    fontSize: 14,
+    textTransform: 'uppercase',
   },
   title: {
     color: colors.text,
-    fontFamily: displayFont,
-    fontSize: 30,
-    lineHeight: 38,
-    textAlign: 'center',
+    fontFamily: fonts.display,
+    fontSize: 76,
+    lineHeight: 76,
+    textTransform: 'uppercase',
+  },
+  footer: {
+    gap: 16,
+  },
+  barcode: {
+    height: 56,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 2,
+  },
+  slot: {
+    flex: 1,
+    height: 18,
+    backgroundColor: colors.lineStrong,
+  },
+  busySlot: {
+    height: 44,
+    backgroundColor: colors.accent,
+  },
+  currentSlot: {
+    height: 56,
+    backgroundColor: colors.text,
+  },
+  hours: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 6,
+  },
+  hour: {
+    color: colors.textMuted,
+    fontFamily: fonts.mono,
+    fontSize: 11,
   },
   next: {
-    minHeight: 48,
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 14,
+    gap: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: colors.accent,
+  },
+  nextEmpty: {
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.background,
   },
   nextTime: {
-    marginRight: 10,
-    color: colors.gold,
-    fontSize: 15,
-    fontVariant: ['tabular-nums'],
+    color: colors.accentInk,
+    fontFamily: fonts.display,
+    fontSize: 30,
   },
   nextTitle: {
-    flexShrink: 1,
-    color: colors.textMuted,
-    fontSize: 15,
+    flex: 1,
+    color: colors.accentInk,
+    fontFamily: fonts.monoBold,
+    fontSize: 14,
+  },
+  nextTitleEmpty: {
+    color: colors.text,
+    textTransform: 'uppercase',
   },
   pressed: {
-    opacity: 0.6,
+    opacity: 0.7,
   },
 });

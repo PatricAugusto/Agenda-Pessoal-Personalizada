@@ -15,7 +15,9 @@ import type {
 import { plannedMinutesForAppointment } from '../../lib/productivityMetrics';
 import { styles } from '../../styles/home.styles';
 import { colors } from '../../theme/colors';
-import { GlassSurface } from '../GlassSurface';
+import { BlockButton } from '../ui/BlockButton';
+import { HazardStripes } from '../ui/HazardStripes';
+import { Panel } from '../ui/Panel';
 import { formatDuration } from './formatters';
 
 interface AppointmentOutcomeModalProps {
@@ -52,7 +54,9 @@ export function AppointmentOutcomeModal({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.modalBackdrop}
       >
-        <GlassSurface style={styles.reviewModal} intensity={55}>
+        <Panel style={styles.reviewModal}>
+          <HazardStripes height={8} />
+          <View style={styles.modalBody}>
           <View style={styles.modalHeader}>
             <View style={styles.modalHeadingCopy}>
               <Text style={styles.sectionEyebrow}>FECHAMENTO</Text>
@@ -68,7 +72,7 @@ export function AppointmentOutcomeModal({
                 pressed && styles.pressed,
               ]}
             >
-              <X color={colors.textMuted} size={18} />
+              <X color={colors.text} size={18} />
             </Pressable>
           </View>
 
@@ -92,7 +96,7 @@ export function AppointmentOutcomeModal({
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Check color={colors.gold} size={16} />
+                  <Check color={colors.accent} size={16} />
                   <Text style={styles.completedOutcomeText}>Concluído</Text>
                 </Pressable>
                 <Pressable
@@ -134,20 +138,12 @@ export function AppointmentOutcomeModal({
                     style={styles.settingInput}
                     value={partialMinutesInput}
                   />
-                  <Pressable
-                    accessibilityRole="button"
+                  <BlockButton
+                    label={isSaving ? 'Salvando...' : 'Salvar execução parcial'}
                     disabled={isSaving}
                     onPress={() => onSave('partial')}
-                    style={({ pressed }) => [
-                      styles.saveSettingsButton,
-                      isSaving && styles.disabledButton,
-                      pressed && styles.pressed,
-                    ]}
-                  >
-                    <Text style={styles.saveSettingsButtonText}>
-                      {isSaving ? 'Salvando...' : 'Salvar execução parcial'}
-                    </Text>
-                  </Pressable>
+                    style={styles.saveSettingsButton}
+                  />
                 </View>
               ) : null}
               {error ? (
@@ -157,7 +153,8 @@ export function AppointmentOutcomeModal({
               ) : null}
             </>
           ) : null}
-        </GlassSurface>
+          </View>
+        </Panel>
       </KeyboardAvoidingView>
     </Modal>
   );

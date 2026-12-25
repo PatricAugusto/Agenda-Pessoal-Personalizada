@@ -1,6 +1,13 @@
 import { StyleSheet } from 'react-native';
 import { colors } from '../theme/colors';
-import { displayFont } from '../theme/typography';
+import { fonts } from '../theme/typography';
+
+const action = {
+  color: colors.accent,
+  fontFamily: fonts.monoBold,
+  fontSize: 12,
+  textTransform: 'uppercase' as const,
+};
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -10,24 +17,36 @@ export const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   content: {
-    paddingHorizontal: 28,
+    paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 32,
   },
-  ringValue: {
-    color: colors.text,
-    fontFamily: displayFont,
-    fontSize: 38,
+  scoreRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 12,
+    marginBottom: 8,
   },
-  ringLabel: {
-    color: colors.textMuted,
+  score: {
+    color: colors.text,
+    fontFamily: fonts.display,
+    fontSize: 112,
+    lineHeight: 118,
+  },
+  scoreLabel: {
+    paddingBottom: 18,
+    color: colors.accent,
+    fontFamily: fonts.monoBold,
     fontSize: 13,
+    textTransform: 'uppercase',
   },
   dateRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     marginTop: 12,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.background,
   },
   dateArrow: {
     width: 44,
@@ -36,65 +55,69 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dateLabel: {
-    flexShrink: 1,
-    color: colors.textMuted,
-    fontSize: 14,
+    flex: 1,
+    color: colors.text,
+    fontFamily: fonts.mono,
+    fontSize: 12,
     textAlign: 'center',
+    textTransform: 'uppercase',
   },
   todayButton: {
     alignSelf: 'center',
-    paddingVertical: 6,
+    paddingVertical: 10,
   },
-  todayButtonText: {
-    color: colors.cyan,
-    fontSize: 13,
-  },
+  todayButtonText: action,
   inputRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'stretch',
     marginTop: 16,
-    marginBottom: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.background,
   },
   input: {
     flex: 1,
-    minHeight: 48,
+    minHeight: 50,
+    paddingHorizontal: 14,
     color: colors.text,
-    fontSize: 15,
+    fontFamily: fonts.mono,
+    fontSize: 14,
   },
   addButton: {
-    width: 44,
-    height: 44,
+    width: 50,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: colors.accent,
   },
   disabledButton: {
     opacity: 0.35,
   },
   taskRow: {
-    minHeight: 52,
+    minHeight: 54,
     flexDirection: 'row',
     alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
   },
   checkbox: {
-    width: 24,
-    height: 24,
+    width: 22,
+    height: 22,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: colors.gold,
+    borderWidth: 2,
+    borderColor: colors.accent,
   },
   checkboxCompleted: {
-    borderColor: colors.cyan,
-    backgroundColor: colors.cyan,
+    backgroundColor: colors.accent,
   },
   taskTitle: {
     flex: 1,
+    paddingVertical: 8,
     color: colors.text,
-    fontSize: 16,
+    fontFamily: fonts.mono,
+    fontSize: 14,
   },
   taskTitleCompleted: {
     color: colors.dimmed,
@@ -107,56 +130,60 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   messageText: {
-    paddingVertical: 18,
-    color: colors.dimmed,
-    fontSize: 14,
+    paddingVertical: 20,
+    color: colors.textMuted,
+    fontFamily: fonts.mono,
+    fontSize: 13,
   },
   errorText: {
     paddingVertical: 8,
     color: colors.error,
+    fontFamily: fonts.mono,
     fontSize: 13,
   },
   retryText: {
+    ...action,
     paddingVertical: 10,
-    color: colors.gold,
-    fontSize: 13,
   },
   routineToggle: {
     minHeight: 44,
     justifyContent: 'center',
     marginTop: 20,
   },
-  routineToggleText: {
-    color: colors.textMuted,
-    fontSize: 13,
-  },
+  routineToggleText: action,
   routineList: {
     marginTop: 4,
   },
   routineRow: {
-    minHeight: 52,
+    minHeight: 54,
     flexDirection: 'row',
     alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
   },
   routineCopy: {
     flex: 1,
+    paddingVertical: 8,
   },
   routineTitle: {
     color: colors.text,
-    fontSize: 15,
+    fontFamily: fonts.mono,
+    fontSize: 14,
   },
   routineStatus: {
-    marginTop: 2,
-    color: colors.dimmed,
-    fontSize: 12,
+    marginTop: 4,
+    color: colors.textMuted,
+    fontFamily: fonts.mono,
+    fontSize: 11,
+    textTransform: 'uppercase',
   },
   cancelEditButton: {
     minHeight: 40,
     justifyContent: 'center',
   },
   cancelEditText: {
+    ...action,
     color: colors.textMuted,
-    fontSize: 13,
   },
   pressed: {
     opacity: 0.6,

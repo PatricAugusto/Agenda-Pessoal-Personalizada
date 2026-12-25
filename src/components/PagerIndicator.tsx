@@ -9,11 +9,16 @@ export function PagerIndicator({
   activePage: AppPage;
   onSelectPage: (page: AppPage) => void;
 }) {
+  const activeIndex = appPages.findIndex((page) => page.id === activePage);
+
   return (
     <View style={styles.indicator}>
-      <Text style={styles.pageName}>
-        {appPages.find((page) => page.id === activePage)?.label}
-      </Text>
+      <View style={styles.heading}>
+        <Text style={styles.pageNumber}>/0{activeIndex + 1}</Text>
+        <Text numberOfLines={1} style={styles.pageName}>
+          {appPages[activeIndex]?.label}
+        </Text>
+      </View>
       <View style={styles.dots}>
         {appPages.map((page) => (
           <Pressable

@@ -6,7 +6,8 @@ import { PagerContext } from '../../providers/PagerProvider';
 import { makeAppointment } from '../../test/fixtures';
 import { WelcomeScreen } from '../WelcomeScreen';
 import { PagerIndicator } from '../PagerIndicator';
-import { GlassCanvas, GlassSurface } from '../GlassSurface';
+import { Panel } from '../ui/Panel';
+import { ScreenCanvas } from '../ui/ScreenCanvas';
 
 describe('PagerIndicator', () => {
   it('shows the current page name and selects the other pages', async () => {
@@ -56,16 +57,16 @@ describe('WelcomeScreen', () => {
   });
 });
 
-describe('Glass components', () => {
-  it('renders canvas content and children inside a glass surface', async () => {
+describe('Canvas and panel', () => {
+  it('renders children inside a panel on the screen canvas', async () => {
     await render(
-      <GlassCanvas>
-        <GlassSurface intensity={48}>
-          <Text>Conteúdo de vidro</Text>
-        </GlassSurface>
-      </GlassCanvas>,
+      <ScreenCanvas>
+        <Panel>
+          <Text>Conteúdo do painel</Text>
+        </Panel>
+      </ScreenCanvas>,
     );
 
-    expect(screen.getByText('Conteúdo de vidro')).toBeTruthy();
+    expect(screen.getByText('Conteúdo do painel')).toBeTruthy();
   });
 });

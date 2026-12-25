@@ -1,6 +1,20 @@
 import { StyleSheet } from 'react-native';
 import { colors } from '../theme/colors';
-import { displayFont } from '../theme/typography';
+import { fonts } from '../theme/typography';
+
+const label = {
+  color: colors.textMuted,
+  fontFamily: fonts.mono,
+  fontSize: 11,
+  textTransform: 'uppercase' as const,
+};
+const field = {
+  minHeight: 50,
+  borderWidth: 1,
+  borderColor: colors.lineStrong,
+  backgroundColor: colors.background,
+  paddingHorizontal: 12,
+};
 
 export const styles = StyleSheet.create({
   safeArea: {
@@ -15,49 +29,51 @@ export const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 32,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20,
+    gap: 14,
+    marginBottom: 24,
   },
   backButton: {
     width: 44,
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: -12,
-    marginRight: 4,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.background,
   },
   headerTitle: {
     flex: 1,
   },
   screenTitle: {
     color: colors.text,
-    fontFamily: displayFont,
-    fontSize: 24,
+    fontFamily: fonts.display,
+    fontSize: 36,
+    lineHeight: 38,
+    textTransform: 'uppercase',
   },
   fieldGroup: {
     flex: 1,
   },
   fieldLabel: {
-    marginBottom: 2,
-    color: colors.textMuted,
-    fontSize: 12,
+    ...label,
+    marginBottom: 6,
   },
   textInput: {
-    minHeight: 44,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    ...field,
+    paddingVertical: 12,
     color: colors.text,
-    fontSize: 15,
+    fontFamily: fonts.mono,
+    fontSize: 14,
   },
   fieldDivider: {
-    height: 20,
+    height: 18,
   },
   fieldRow: {
     flexDirection: 'row',
@@ -68,54 +84,43 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
   },
   meetingCheckbox: {
-    width: 21,
-    height: 21,
+    width: 22,
+    height: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 11,
-    borderRadius: 7,
-    borderWidth: 1,
-    borderColor: colors.border,
+    marginRight: 12,
+    borderWidth: 2,
+    borderColor: colors.accent,
   },
   meetingCheckboxActive: {
-    borderColor: colors.gold,
-    backgroundColor: colors.gold,
+    backgroundColor: colors.accent,
   },
   meetingToggleCopy: {
     flex: 1,
   },
   meetingToggleTitle: {
+    ...label,
     color: colors.text,
     fontSize: 12,
-    fontWeight: '600',
-  },
-  meetingToggleDescription: {
-    marginTop: 4,
-    color: colors.textMuted,
-    fontSize: 10,
-    lineHeight: 15,
   },
   halfField: {
     flex: 1,
     minWidth: 0,
   },
   rightField: {
-    marginLeft: 10,
+    marginLeft: 8,
   },
   pickerField: {
-    minHeight: 44,
+    ...field,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
   },
   pickerFieldText: {
     flex: 1,
-    marginLeft: 8,
+    marginLeft: 10,
     color: colors.text,
-    fontSize: 12,
-    fontWeight: '600',
+    fontFamily: fonts.monoBold,
+    fontSize: 14,
   },
   notesInput: {
     minHeight: 96,
@@ -123,57 +128,29 @@ export const styles = StyleSheet.create({
   iosPickerCard: {
     marginTop: 16,
     padding: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
   },
   pickerDoneButton: {
     alignSelf: 'flex-end',
-    paddingHorizontal: 13,
-    paddingVertical: 8,
-    borderRadius: 9,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    backgroundColor: colors.surfaceRaised,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: colors.accent,
   },
   pickerDoneText: {
-    color: colors.gold,
-    fontSize: 12,
-    fontWeight: '700',
+    ...label,
+    color: colors.accentInk,
+    fontFamily: fonts.monoBold,
   },
   formError: {
     marginTop: 14,
     color: colors.error,
+    fontFamily: fonts.mono,
     fontSize: 12,
     lineHeight: 18,
   },
   saveButton: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 20,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.goldBorder,
-    backgroundColor: colors.goldButton,
-    shadowColor: colors.gold,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 14,
-    elevation: 3,
-  },
-  disabledButton: {
-    opacity: 0.55,
-  },
-  saveButtonText: {
-    marginLeft: 9,
-    color: colors.background,
-    fontSize: 13,
-    fontWeight: '800',
+    marginTop: 24,
   },
   pressed: {
-    opacity: 0.76,
+    opacity: 0.6,
   },
 });

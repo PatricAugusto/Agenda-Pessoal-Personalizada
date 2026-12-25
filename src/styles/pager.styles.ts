@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { colors } from '../theme/colors';
-import { displayFont } from '../theme/typography';
+import { fonts } from '../theme/typography';
 
 export const styles = StyleSheet.create({
   container: {
@@ -13,14 +13,30 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 8,
-    paddingLeft: 28,
-    paddingRight: 18,
+    paddingVertical: 4,
+    paddingLeft: 20,
+    paddingRight: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+  },
+  heading: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  pageNumber: {
+    color: colors.accent,
+    fontFamily: fonts.mono,
+    fontSize: 13,
   },
   pageName: {
+    flexShrink: 1,
     color: colors.text,
-    fontFamily: displayFont,
-    fontSize: 24,
+    fontFamily: fonts.monoBold,
+    fontSize: 14,
+    textTransform: 'uppercase',
   },
   dots: {
     flexDirection: 'row',
@@ -32,13 +48,13 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dot: {
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: colors.dimmed,
+    width: 12,
+    height: 12,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
   },
   activeDot: {
-    width: 16,
-    backgroundColor: colors.gold,
+    borderColor: colors.accent,
+    backgroundColor: colors.accent,
   },
 });

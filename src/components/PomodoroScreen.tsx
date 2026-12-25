@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pause, Play, RotateCcw, Shield } from 'lucide-react-native';
+import { Pause, Play, RotateCcw, Shield, X } from 'lucide-react-native';
 import {
   Alert,
   Animated,
@@ -13,8 +13,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArkaSigil } from './ArkaSigil';
-import { GlassCanvas } from './GlassSurface';
-import { Ring } from './Ring';
+import { BlockButton } from './ui/BlockButton';
+import { HazardStripes } from './ui/HazardStripes';
+import { Panel } from './ui/Panel';
+import { ScreenCanvas } from './ui/ScreenCanvas';
+import { SegmentBar } from './ui/SegmentBar';
 import { usePomodoro } from '../providers/PomodoroProvider';
 import type { PomodoroSettings } from '../lib/pomodoroSettings';
 import { colors } from '../theme/colors';
@@ -56,6 +59,7 @@ function FocusModeView({
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.focusSafeArea}>
+      <HazardStripes />
       <View style={styles.focusMode}>
         <Text style={styles.focusModeEyebrow}>SELO DE PROTEÇÃO</Text>
         <Animated.View
@@ -63,7 +67,7 @@ function FocusModeView({
           importantForAccessibility="no-hide-descendants"
           style={[styles.focusSigil, { transform: [{ rotate }] }]}
         >
-          <ArkaSigil size={204} />
+          <ArkaSigil size={180} />
         </Animated.View>
         <Text
           accessibilityRole="timer"
@@ -76,17 +80,15 @@ function FocusModeView({
         <Text numberOfLines={2} style={styles.focusCommitment}>
           {commitmentTitle}
         </Text>
-        <Pressable
-          accessibilityRole="button"
+        <BlockButton
+          label="Encerrar selo"
+          icon={X}
           onPress={onRequestExit}
-          style={({ pressed }) => [
-            styles.exitFocusButton,
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={styles.exitFocusButtonText}>Encerrar selo</Text>
-        </Pressable>
+          outlined
+          style={styles.exitFocusButton}
+        />
       </View>
+      <HazardStripes />
     </SafeAreaView>
   );
 }
@@ -122,7 +124,7 @@ export function PomodoroScreen() {
   const [isSavingSettings, setIsSavingSettings] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const window = useWindowDimensions();
-  const ringSize = Math.min(window.width - 56, window.height * 0.45, 340);
+  const timerSize = Math.min(window.width * 0.36, window.height * 0.2, 180);
   const focusMinutesInput =
     settingsDraft?.focusMinutes ?? String(settings.focusMinutes);
   const breakMinutesInput =
@@ -220,13 +222,13 @@ export function PomodoroScreen() {
   if (isFocusMode) {
     return (
       <Modal animationType="fade" onRequestClose={requestFocusModeExit}>
-        <GlassCanvas>
+        <ScreenCanvas>
           <FocusModeView
             commitmentTitle={target?.title ?? 'Sessão livre'}
             onRequestExit={requestFocusModeExit}
             remainingSeconds={remainingSeconds}
           />
-        </GlassCanvas>
+        </ScreenCanvas>
       </Modal>
     );
   }
@@ -241,16 +243,21 @@ export function PomodoroScreen() {
           accessibilityRole="timer"
           accessibilityLabel={`Tempo restante ${formatRemainingTime(remainingSeconds)}`}
         >
-          <Ring
-            size={ringSize}
-            progress={progress}
-            color={isFocus ? colors.cyan : colors.gold}
-          >
-            <Text style={styles.timerText}>
+          <Panel style={styles.timerPanel}>
+            <Text style={styles.phaseLabel}>{isFocus ? 'Foco' : 'Pausa'}</Text>
+            <Text
+              style={[
+                styles.timerText,
+                { fontSize: timerSize, lineHeight: timerSize * 1.1 },
+              ]}
+            >
               {formatRemainingTime(remainingSeconds)}
             </Text>
-            <Text style={styles.phaseLabel}>{isFocus ? 'Foco' : 'Pausa'}</Text>
-          </Ring>
+            <SegmentBar
+              progress={progress}
+              color={isFocus ? colors.accent : colors.text}
+            />
+          </Panel>
         </View>
 
         <View
@@ -289,25 +296,16 @@ export function PomodoroScreen() {
               pressed && styles.pressed,
             ]}
           >
-            <RotateCcw color={colors.textMuted} size={22} />
+            <RotateCcw color={colors.text} size={22} />
           </Pressable>
-          <Pressable
-            accessibilityRole="button"
+          <BlockButton
+            label={actionLabel}
             accessibilityLabel={actionLabel}
+            icon={isRunning ? Pause : Play}
             disabled={isSettingsLoading}
             onPress={toggleTimer}
-            style={({ pressed }) => [
-              styles.primaryButton,
-              isSettingsLoading && styles.disabledButton,
-              pressed && styles.pressed,
-            ]}
-          >
-            {isRunning ? (
-              <Pause color={colors.background} size={28} />
-            ) : (
-              <Play color={colors.background} size={28} />
-            )}
-          </Pressable>
+            style={styles.primaryButton}
+          />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Ativar selo"
@@ -320,7 +318,7 @@ export function PomodoroScreen() {
               pressed && styles.pressed,
             ]}
           >
-            <Shield color={colors.cyan} size={22} />
+            <Shield color={colors.accent} size={22} />
           </Pressable>
         </View>
 

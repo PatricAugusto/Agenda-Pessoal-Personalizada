@@ -14,7 +14,7 @@ import { formatDateKey, parseDateKey } from '../lib/appointments';
 import { useTodos } from '../providers/TodosProvider';
 import { styles } from '../styles/todo.styles';
 import { colors } from '../theme/colors';
-import { Ring } from './Ring';
+import { SegmentBar } from './ui/SegmentBar';
 
 const maximumTodoTitleLength = 120;
 
@@ -177,12 +177,13 @@ export function TodoScreen() {
           accessibilityRole="progressbar"
           accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
         >
-          <Ring size={180} progress={progress}>
-            <Text style={styles.ringValue}>
+          <View style={styles.scoreRow}>
+            <Text style={styles.score}>
               {completedCount}/{todos.length}
             </Text>
-            <Text style={styles.ringLabel}>feitas</Text>
-          </Ring>
+            <Text style={styles.scoreLabel}>feitas</Text>
+          </View>
+          <SegmentBar progress={progress} segments={todos.length || 1} />
         </View>
 
         <View style={styles.dateRow}>
@@ -192,7 +193,7 @@ export function TodoScreen() {
             onPress={() => setSelectedDate(shiftDate(selectedDate, -1))}
             style={styles.dateArrow}
           >
-            <ChevronLeft color={colors.textMuted} size={20} />
+            <ChevronLeft color={colors.text} size={20} />
           </Pressable>
           <Text accessibilityLiveRegion="polite" style={styles.dateLabel}>
             {dateText}
@@ -206,7 +207,7 @@ export function TodoScreen() {
               onPress={() => setSelectedDate(shiftDate(selectedDate, 1))}
               style={styles.dateArrow}
             >
-              <ChevronRight color={colors.textMuted} size={20} />
+              <ChevronRight color={colors.text} size={20} />
             </Pressable>
           )}
         </View>
@@ -233,7 +234,7 @@ export function TodoScreen() {
             }}
             onSubmitEditing={() => void handleAddTodo()}
             placeholder="Nova tarefa"
-            placeholderTextColor={colors.dimmed}
+            placeholderTextColor={colors.textMuted}
             returnKeyType="done"
             style={styles.input}
             value={titleInput}
@@ -246,7 +247,7 @@ export function TodoScreen() {
             onPress={() => void handleAddTodo()}
             style={[styles.addButton, addDisabled && styles.disabledButton]}
           >
-            <Plus color={colors.gold} size={22} />
+            <Plus color={colors.accentInk} size={22} />
           </Pressable>
         </View>
         {actionError ? (
@@ -285,7 +286,7 @@ export function TodoScreen() {
                 ]}
               >
                 {todo.isCompleted ? (
-                  <Check color={colors.background} size={14} />
+                  <Check color={colors.accentInk} size={14} />
                 ) : null}
               </Pressable>
               <Text
@@ -341,7 +342,7 @@ export function TodoScreen() {
                 }}
                 onSubmitEditing={() => void handleSaveTemplate()}
                 placeholder="Repetir todos os dias"
-                placeholderTextColor={colors.dimmed}
+                placeholderTextColor={colors.textMuted}
                 returnKeyType="done"
                 style={styles.input}
                 value={templateDraft?.title ?? templateInput}
@@ -355,7 +356,7 @@ export function TodoScreen() {
                 onPress={() => void handleSaveTemplate()}
                 style={[styles.addButton, routineDisabled && styles.disabledButton]}
               >
-                <Plus color={colors.gold} size={22} />
+                <Plus color={colors.accentInk} size={22} />
               </Pressable>
             </View>
             {templateError ? (
@@ -418,7 +419,7 @@ export function TodoScreen() {
                       {template.isActive ? (
                         <Pause color={colors.textMuted} size={15} />
                       ) : (
-                        <Play color={colors.cyan} size={15} />
+                        <Play color={colors.accent} size={15} />
                       )}
                     </Pressable>
                   </View>

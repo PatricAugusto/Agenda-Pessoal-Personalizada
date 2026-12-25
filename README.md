@@ -1,8 +1,8 @@
 # Arka
 
-Identidade arcano-tech: sigilos geométricos, circuitos rúnicos e brilho de energia em azul-profundo, violeta, dourado e ciano.
+Identidade cyber brutalista: preto, verde-limão, cantos retos, grade técnica e tipografia monoespaçada e condensada.
 
-Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A interface de Arka usa superfícies translúcidas, marcas douradas e ciano funcional para destacar estados ativos.
+Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. O verde-limão marca o que está ativo; o vermelho aparece só em erros e ações destrutivas.
 
 ## Navegação
 
@@ -12,25 +12,22 @@ Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A 
 
 ## Interface
 
-- Cada tela destaca um elemento visual: sigilo, calendário, anel do timer, anel de tarefas e anel de execução.
+- Cada tela destaca um elemento: o mapa do dia no Início, a grade do calendário, o timer e os medidores em blocos das tarefas e da execução.
+- Os títulos usam Big Shoulders Display e o restante IBM Plex Mono.
 - Toque em um compromisso para focar ou apagar.
 - As durações do Pomodoro, as rotinas diárias e os detalhes dos Insights ficam recolhidos até você tocar neles.
 
-## Tela inicial e capacidade
+## Tela inicial e revisão
 
-- Ao abrir, a tela inicial apresenta o sigilo geométrico animado e o próximo compromisso do dia.
-- A visão diária mostra a eficiência: minutos executados em relação ao tempo planejado, com o desvio e os compromissos que ainda aguardam fechamento.
-- Ao fechar um compromisso, registre se foi concluído, parcial (com os minutos executados) ou desfeito.
-- A média dos últimos dias considera apenas dias revisados; a tela também sinaliza quando a agenda passa de 90% da capacidade.
-- Defina limites de horas e reuniões por dia. Os compromissos marcados como reunião entram no limite, e excessos geram uma recomendação do que reduzir.
-- A capacidade acumulada da semana compara o tempo planejado com o limite diário configurado.
+- Ao abrir, a tela inicial mostra a data, um mapa de 24 horas (blocos de meia hora ocupados e o momento atual) e o próximo compromisso do dia.
+- Na tela **Insights**, feche um compromisso registrando se foi concluído, parcial (com os minutos executados) ou desfeito.
 
 ## Insights práticos
 
 - A tela **Insights** interpreta os compromissos revisados nos últimos 30 dias, com uma recomendação prática, comparação entre tempo planejado e executado e ritmo de execução por dia da semana.
 - O dashboard do To-do complementa os insights com taxa de conclusão, dias ativos e tarefas recorrentes no mesmo período.
 - Dias e compromissos sem revisão não são tratados como decisões concluídas; o app pede mais histórico antes de sugerir tendências.
-- O fundo compartilhado usa sigilos decorativos de baixa opacidade para reforçar a identidade arcano-tech sem competir com o conteúdo.
+- O fundo compartilhado é uma grade técnica discreta.
 
 ## Calendário
 
@@ -40,17 +37,16 @@ Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A 
 - Cadastre compromissos com título, data, horário e observações opcionais.
 - Informe o horário inicial e final; o intervalo aparece junto ao compromisso na agenda.
 - Os compromissos ficam salvos localmente em SQLite e são indicados por pontos no calendário.
-- Marque um compromisso como reunião ao cadastrá-lo para incluí-lo no limite diário.
+- Marque um compromisso como reunião ao cadastrá-lo para identificá-lo na lista de revisão.
 - O Pomodoro começa com sessões de foco de 25 minutos e pausas de 5 minutos; personalize as durações na própria tela e elas ficam salvas localmente.
 - O tempo de foco pode ser configurado entre 1 e 180 minutos, e a pausa entre 1 e 60 minutos. Alterações não interrompem um intervalo em andamento e passam a valer no próximo intervalo.
 - Toque em um compromisso e escolha **Focar** para iniciar o foco vinculado a ele.
-- Durante um intervalo de foco, **Ativar selo** abre o Modo Selo de Proteção: uma tela escurecida com o timer, o compromisso vinculado e o sigilo animado. Sair manualmente exige confirmação; o selo termina automaticamente com o intervalo.
+- Durante um intervalo de foco, **Ativar selo** abre o Modo Selo de Proteção: uma tela preta com faixas de alerta, o timer, o compromisso vinculado e a marca animada. Sair manualmente exige confirmação; o selo termina automaticamente com o intervalo.
 - O Selo de Proteção não bloqueia notificações do sistema. Para silenciá-las, ative **Não Perturbe** nas configurações do aparelho.
-- O efeito de vidro usa `expo-blur` e mantém os painéis em azul-noite, com acentos violeta, dourado e ciano em todas as telas principais.
+- Cores e fontes ficam centralizadas em `src/theme/`; os componentes visuais compartilhados, em `src/components/ui/`.
 
 ## Tarefas diárias
 
-- A tela inicial substitui a antiga visão geral por uma lista de tarefas do dia.
 - Adicione tarefas, marque-as como concluídas ou exclua-as; o progresso é atualizado conforme você avança.
 - Salve uma **rotina diária** para gerar uma tarefa automaticamente em cada dia atual ou futuro. Edite o modelo para mudar o idioma ou o texto; tarefas concluídas e registros anteriores permanecem intactos. Rotinas podem ser pausadas e retomadas.
 - Use as setas para consultar tarefas de outros dias ou volte rapidamente para hoje.

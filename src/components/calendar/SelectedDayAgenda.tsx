@@ -135,9 +135,13 @@ export function SelectedDayAgenda({
                       });
                       goToPage('pomodoro');
                     }}
-                    style={[styles.action, isSettingsLoading && styles.disabled]}
+                    style={[
+                      styles.action,
+                      styles.focusAction,
+                      isSettingsLoading && styles.disabled,
+                    ]}
                   >
-                    <Timer color={colors.cyan} size={16} />
+                    <Timer color={colors.accentInk} size={16} />
                     <Text style={styles.focusText}>Focar</Text>
                   </Pressable>
                   <Pressable

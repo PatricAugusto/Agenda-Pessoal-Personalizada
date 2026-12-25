@@ -4,7 +4,7 @@ import {
   type DateTimePickerChangeEvent,
 } from '@react-native-community/datetimepicker';
 import { router, useLocalSearchParams } from 'expo-router';
-import { CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, Save } from 'lucide-react-native';
+import { CalendarDays, Check, ChevronLeft, ChevronRight, Clock3 } from 'lucide-react-native';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -16,7 +16,9 @@ import {
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { GlassCanvas, GlassSurface } from '../components/GlassSurface';
+import { BlockButton } from '../components/ui/BlockButton';
+import { Panel } from '../components/ui/Panel';
+import { ScreenCanvas } from '../components/ui/ScreenCanvas';
 import { formatDateKey, parseDateKey } from '../lib/appointments';
 import { useAppointments } from '../providers/AppointmentsProvider';
 import { styles } from '../styles/newAppointment.styles';
@@ -204,7 +206,7 @@ export default function NewAppointmentScreen() {
   }
 
   return (
-    <GlassCanvas>
+    <ScreenCanvas>
       <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
         <KeyboardAvoidingView
           style={styles.keyboardAvoiding}
@@ -274,7 +276,7 @@ export default function NewAppointmentScreen() {
                     pressed && styles.pressed,
                   ]}
                 >
-                  <CalendarDays color={colors.gold} size={17} />
+                  <CalendarDays color={colors.accent} size={17} />
                   <Text style={styles.pickerFieldText}>
                     {new Intl.DateTimeFormat('pt-BR').format(selectedDate)}
                   </Text>
@@ -316,7 +318,7 @@ export default function NewAppointmentScreen() {
                       pressed && styles.pressed,
                     ]}
                   >
-                    <Clock3 color={colors.gold} size={17} />
+                    <Clock3 color={colors.accent} size={17} />
                     <Text style={styles.pickerFieldText}>
                       {timeInputValue(selectedStartTime)}
                     </Text>
@@ -355,7 +357,7 @@ export default function NewAppointmentScreen() {
                       pressed && styles.pressed,
                     ]}
                   >
-                    <Clock3 color={colors.gold} size={17} />
+                    <Clock3 color={colors.accent} size={17} />
                     <Text style={styles.pickerFieldText}>
                       {timeInputValue(selectedEndTime)}
                     </Text>
@@ -383,7 +385,7 @@ export default function NewAppointmentScreen() {
                     isMeeting && styles.meetingCheckboxActive,
                   ]}
                 >
-                  {isMeeting ? <Check color={colors.background} size={13} /> : null}
+                  {isMeeting ? <Check color={colors.accentInk} size={13} /> : null}
                 </View>
                 <View style={styles.meetingToggleCopy}>
                   <Text style={styles.meetingToggleTitle}>Conta como reunião</Text>
@@ -410,7 +412,7 @@ export default function NewAppointmentScreen() {
           </View>
 
           {Platform.OS === 'ios' && pickerMode ? (
-            <GlassSurface style={styles.iosPickerCard}>
+            <Panel style={styles.iosPickerCard}>
               <DateTimePicker
                 display="spinner"
                 is24Hour
@@ -431,7 +433,7 @@ export default function NewAppointmentScreen() {
               >
                 <Text style={styles.pickerDoneText}>Concluir</Text>
               </Pressable>
-            </GlassSurface>
+            </Panel>
           ) : null}
 
           {formError ? (
@@ -440,24 +442,15 @@ export default function NewAppointmentScreen() {
             </Text>
           ) : null}
 
-          <Pressable
-            accessibilityRole="button"
+          <BlockButton
+            label={isLoading ? 'Carregando agenda...' : isSaving ? 'Salvando...' : 'Salvar compromisso'}
             disabled={isLoading || isSaving}
-            onPress={handleSave}
-            style={({ pressed }) => [
-              styles.saveButton,
-              (isLoading || isSaving) && styles.disabledButton,
-              pressed && !isSaving && styles.pressed,
-            ]}
-          >
-            <Save color={colors.background} size={17} />
-            <Text style={styles.saveButtonText}>
-              {isLoading ? 'Carregando agenda...' : isSaving ? 'Salvando...' : 'Salvar compromisso'}
-            </Text>
-          </Pressable>
+            onPress={() => void handleSave()}
+            style={styles.saveButton}
+          />
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
-    </GlassCanvas>
+    </ScreenCanvas>
   );
 }

@@ -43,7 +43,7 @@ export function TodoHistoryDashboard({
               pressed && styles.pressed,
             ]}
           >
-            <RotateCcw color={colors.gold} size={13} />
+            <RotateCcw color={colors.accent} size={13} />
             <Text style={styles.todoRetryText}>Tentar novamente</Text>
           </Pressable>
         </View>
@@ -62,17 +62,14 @@ export function TodoHistoryDashboard({
               </Text>
               <Text style={styles.todoSummaryLabel}>concluídas</Text>
             </View>
-            <View style={styles.todoSummaryDivider} />
             <View style={styles.todoSummaryItem}>
               <Text style={styles.todoSummaryValue}>{insights.completed}</Text>
               <Text style={styles.todoSummaryLabel}>feitas</Text>
             </View>
-            <View style={styles.todoSummaryDivider} />
             <View style={styles.todoSummaryItem}>
               <Text style={styles.todoSummaryValue}>{insights.pending}</Text>
               <Text style={styles.todoSummaryLabel}>pendentes</Text>
             </View>
-            <View style={styles.todoSummaryDivider} />
             <View style={styles.todoSummaryItem}>
               <Text style={styles.todoSummaryValue}>{insights.activeDays}</Text>
               <Text style={styles.todoSummaryLabel}>dias ativos</Text>

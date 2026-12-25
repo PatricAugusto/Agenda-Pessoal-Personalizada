@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { appPages, PagerContext, type AppPage } from '../providers/PagerProvider';
 import { styles } from '../styles/pager.styles';
 import { CalendarScreen } from './CalendarScreen';
-import { GlassCanvas } from './GlassSurface';
+import { ScreenCanvas } from './ui/ScreenCanvas';
 import { InsightsScreen } from './InsightsScreen';
 import { PagerIndicator } from './PagerIndicator';
 import { PomodoroScreen } from './PomodoroScreen';
@@ -82,7 +82,7 @@ export function PagerScreen() {
 
   return (
     <PagerContext.Provider value={pager}>
-      <GlassCanvas>
+      <ScreenCanvas>
         <SafeAreaView edges={['top', 'bottom']} style={styles.container}>
           <PagerIndicator
             activePage={appPages[activeIndex].id}
@@ -120,7 +120,7 @@ export function PagerScreen() {
             })}
           </ScrollView>
         </SafeAreaView>
-      </GlassCanvas>
+      </ScreenCanvas>
     </PagerContext.Provider>
   );
 }

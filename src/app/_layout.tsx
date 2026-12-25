@@ -1,4 +1,4 @@
-import { Marcellus_400Regular, useFonts } from '@expo-google-fonts/marcellus';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SQLiteProvider } from 'expo-sqlite';
@@ -8,11 +8,12 @@ import { AppointmentsProvider } from '../providers/AppointmentsProvider';
 import { PomodoroProvider } from '../providers/PomodoroProvider';
 import { TodosProvider } from '../providers/TodosProvider';
 import { colors } from '../theme/colors';
+import { fontAssets } from '../theme/typography';
 
 const backgroundColor = colors.background;
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ Marcellus_400Regular });
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
 
   // Se a fonte falhar, o app abre com a fonte do sistema.
   if (!fontsLoaded && !fontError) {

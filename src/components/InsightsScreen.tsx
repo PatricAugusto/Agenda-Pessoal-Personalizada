@@ -11,12 +11,12 @@ import { getExecutedMinutesForOutcome } from '../lib/appointmentOutcomes';
 import { calculateTodoHistoryInsights } from '../lib/todoHistory';
 import { useAppointments } from '../providers/AppointmentsProvider';
 import { useTodos } from '../providers/TodosProvider';
-import { colors } from '../theme/colors';
 import { styles } from '../styles/insights.styles';
 import { AppointmentOutcomeModal } from './home/AppointmentOutcomeModal';
 import { AppointmentReviewList } from './home/AppointmentReviewList';
 import { TodoHistoryDashboard } from './insights/TodoHistoryDashboard';
-import { Ring } from './Ring';
+import { Panel } from './ui/Panel';
+import { SegmentBar } from './ui/SegmentBar';
 
 function formatDuration(minutes: number) {
   const hours = Math.floor(minutes / 60);
@@ -163,12 +163,11 @@ export function InsightsScreen() {
           <Text style={styles.message}>Lendo seu histórico...</Text>
         ) : (
           <>
-            <Ring size={220} progress={(execution ?? 0) / 100} color={colors.gold}>
-              <Text style={styles.ringValue}>
-                {execution === null ? '—' : `${Math.round(execution)}%`}
-              </Text>
-              <Text style={styles.ringLabel}>do planejado, feito</Text>
-            </Ring>
+            <Text style={styles.score}>
+              {execution === null ? '--' : `${Math.round(execution)}%`}
+            </Text>
+            <Text style={styles.scoreLabel}>do planejado, feito</Text>
+            <SegmentBar progress={(execution ?? 0) / 100} />
 
             {insights.reviewedAppointments === 0 ? (
               <Text style={styles.message}>
@@ -176,12 +175,14 @@ export function InsightsScreen() {
               </Text>
             ) : (
               <>
-                <Text style={styles.recommendationTitle}>
-                  {insights.recommendation.title}
-                </Text>
-                <Text style={styles.recommendationDetail}>
-                  {insights.recommendation.detail}
-                </Text>
+                <Panel style={styles.recommendation}>
+                  <Text style={styles.recommendationTitle}>
+                    {insights.recommendation.title}
+                  </Text>
+                  <Text style={styles.recommendationDetail}>
+                    {insights.recommendation.detail}
+                  </Text>
+                </Panel>
                 <View style={styles.weekdayColumns}>
                   {insights.weekdays.map((weekday) => (
                     <View
@@ -234,7 +235,7 @@ export function InsightsScreen() {
           <>
             {insights.reviewedAppointments > 0 ? (
               <View style={styles.section}>
-                            <Text style={styles.chartTitle}>Últimos dias revisados</Text>
+              <Text style={styles.chartTitle}>Últimos dias revisados</Text>
               {insights.recentDays.length === 0 ? (
                 <Text style={styles.chartEmptyText}>
                   Ainda não há dias revisados neste período.

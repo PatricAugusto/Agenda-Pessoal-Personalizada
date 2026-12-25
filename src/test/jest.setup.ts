@@ -1,21 +1,3 @@
-import * as mockReact from 'react';
-import * as mockReactNative from 'react-native';
-
-jest.mock('expo-blur', () => {
-  const BlurTargetView = mockReact.forwardRef(
-    (
-      props: Record<string, unknown>,
-      ref: mockReact.Ref<mockReact.ComponentRef<typeof mockReactNative.View>>,
-    ) => mockReact.createElement(mockReactNative.View, { ...props, ref }),
-  );
-  BlurTargetView.displayName = 'BlurTargetView';
-
-  return {
-    BlurTargetView,
-    BlurView: mockReactNative.View,
-  };
-});
-
 jest.mock('lucide-react-native', () => {
   const createIcon = () => {
     const Icon = () => null;

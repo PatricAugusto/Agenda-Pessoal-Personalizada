@@ -9,11 +9,6 @@ export function formatDuration(totalMinutes: number) {
   return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`;
 }
 
-export function formatDeviation(totalMinutes: number) {
-  const sign = totalMinutes > 0 ? '+' : totalMinutes < 0 ? '-' : '';
-  return `${sign}${formatDuration(Math.abs(totalMinutes))}`;
-}
-
 export function dateLabel(dateKey: string) {
   const date = parseDateKey(dateKey);
   if (!date) {

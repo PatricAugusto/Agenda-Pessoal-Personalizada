@@ -66,7 +66,7 @@ export function CalendarScreen() {
               pressed && styles.pressed,
             ]}
           >
-            <ChevronLeft color={colors.textMuted} size={20} />
+            <ChevronLeft color={colors.text} size={20} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -77,7 +77,7 @@ export function CalendarScreen() {
               pressed && styles.pressed,
             ]}
           >
-            <ChevronRight color={colors.textMuted} size={20} />
+            <ChevronRight color={colors.text} size={20} />
           </Pressable>
         </View>
 
@@ -91,7 +91,10 @@ export function CalendarScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected }}
                 onPress={() => setMode(item.id)}
-                style={styles.modeButton}
+                style={[
+                  styles.modeButton,
+                  isSelected && styles.selectedModeButton,
+                ]}
               >
                 <Text
                   style={[
@@ -155,7 +158,7 @@ export function CalendarScreen() {
           pressed && styles.pressed,
         ]}
       >
-        <Plus color={colors.background} size={26} />
+        <Plus color={colors.accentInk} size={28} />
       </Pressable>
     </View>
   );
