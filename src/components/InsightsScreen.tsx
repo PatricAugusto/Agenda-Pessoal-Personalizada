@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Lightbulb, RotateCcw } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { calculateDecisionInsights } from '../lib/decisionInsights';
 import {
@@ -17,8 +16,7 @@ import { styles } from '../styles/insights.styles';
 import { AppointmentOutcomeModal } from './home/AppointmentOutcomeModal';
 import { AppointmentReviewList } from './home/AppointmentReviewList';
 import { TodoHistoryDashboard } from './insights/TodoHistoryDashboard';
-import { ArkaBrand } from './ArkaBrand';
-import { GlassSurface } from './GlassSurface';
+import { Ring } from './Ring';
 
 function formatDuration(minutes: number) {
   const hours = Math.floor(minutes / 60);
@@ -53,6 +51,7 @@ export function InsightsScreen() {
   const [partialMinutesInput, setPartialMinutesInput] = useState('');
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [isSavingOutcome, setIsSavingOutcome] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   const todayKey = formatDateKey(new Date());
   const insights = useMemo(
     () =>
@@ -148,111 +147,94 @@ export function InsightsScreen() {
     }
   }
 
+  const execution = insights.executionPercent;
+
   return (
     <View style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          <ArkaBrand />
-          <Text style={styles.headerBadge}>PADRÕES · 30 DIAS</Text>
-        </View>
-
-        <View style={styles.greeting}>
-          <Text style={styles.eyebrow}>OBSERVATÓRIO ARKANO</Text>
-          <Text style={styles.title}>Histórico de decisões e padrões</Text>
-          <Text style={styles.subtitle}>
-            Leituras práticas do que você planejou e do que realmente
-            aconteceu.
-          </Text>
-        </View>
-
-        <TodoHistoryDashboard
-          activeRoutineCount={
-            templates.filter((template) => template.isActive).length
-          }
-          error={historyError}
-          insights={todoInsights}
-          isLoading={isHistoryLoading}
-          onRetry={reloadTodos}
-        />
-
         {loadError ? (
-          <GlassSurface style={styles.emptyCard}>
-            <Text style={styles.emptyText}>{loadError}</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={reloadAppointments}
-              style={({ pressed }) => [
-                styles.retryButton,
-                pressed && styles.pressed,
-              ]}
-            >
-              <RotateCcw color={colors.gold} size={14} />
+          <>
+            <Text style={styles.errorText}>{loadError}</Text>
+            <Pressable accessibilityRole="button" onPress={reloadAppointments}>
               <Text style={styles.retryText}>Tentar novamente</Text>
             </Pressable>
-          </GlassSurface>
+          </>
         ) : isLoading ? (
-          <GlassSurface style={styles.emptyCard}>
-            <Text style={styles.emptyText}>Lendo seu histórico...</Text>
-          </GlassSurface>
-        ) : insights.reviewedAppointments === 0 ? (
-          <GlassSurface style={styles.emptyCard}>
-            <View style={styles.recommendationIcon}>
-              <Lightbulb color={colors.gold} size={18} />
-            </View>
-            <Text style={styles.recommendationTitle}>
-              Seu histórico começa com uma revisão
-            </Text>
-            <Text style={styles.emptyText}>
-              Registre se os compromissos foram concluídos, parciais ou
-              desfeitos. Assim, os padrões mostram decisões reais, não
-              suposições.
-            </Text>
-          </GlassSurface>
+          <Text style={styles.message}>Lendo seu histórico...</Text>
         ) : (
           <>
-            <GlassSurface style={styles.recommendationCard}>
-              <View style={styles.recommendationHeading}>
-                <View style={styles.recommendationIcon}>
-                  <Lightbulb color={colors.gold} size={18} />
+            <Ring size={220} progress={(execution ?? 0) / 100} color={colors.gold}>
+              <Text style={styles.ringValue}>
+                {execution === null ? '—' : `${Math.round(execution)}%`}
+              </Text>
+              <Text style={styles.ringLabel}>do planejado, feito</Text>
+            </Ring>
+
+            {insights.reviewedAppointments === 0 ? (
+              <Text style={styles.message}>
+                Feche um compromisso para ver seus padrões.
+              </Text>
+            ) : (
+              <>
+                <Text style={styles.recommendationTitle}>
+                  {insights.recommendation.title}
+                </Text>
+                <Text style={styles.recommendationDetail}>
+                  {insights.recommendation.detail}
+                </Text>
+                <View style={styles.weekdayColumns}>
+                  {insights.weekdays.map((weekday) => (
+                    <View
+                      key={weekday.weekdayIndex}
+                      accessible
+                      accessibilityRole="text"
+                      accessibilityLabel={`${weekday.label}: ${weekday.executionPercent === null ? 'sem dados' : `${Math.round(weekday.executionPercent)} por cento de execução`} em ${weekday.reviewedAppointments} compromissos revisados`}
+                      style={styles.weekdayColumn}
+                    >
+                      <View style={styles.weekdayTrack}>
+                        <View
+                          style={[
+                            styles.weekdayBar,
+                            {
+                              height: `${Math.min(100, weekday.executionPercent ?? 0)}%`,
+                            },
+                          ]}
+                        />
+                      </View>
+                      <Text numberOfLines={1} style={styles.weekdayLabel}>
+                        {weekday.label.slice(0, 3)}
+                      </Text>
+                    </View>
+                  ))}
                 </View>
-                <Text style={styles.sectionEyebrow}>LEITURA PRÁTICA</Text>
-              </View>
-              <Text style={styles.recommendationTitle}>
-                {insights.recommendation.title}
-              </Text>
-              <Text style={styles.recommendationDetail}>
-                {insights.recommendation.detail}
-              </Text>
-            </GlassSurface>
+              </>
+            )}
+          </>
+        )}
 
-            <View style={styles.summaryRow}>
-              <GlassSurface style={styles.summaryCard}>
-                <Text style={styles.summaryValue}>
-                  {insights.completedPercent === null
-                    ? '—'
-                    : `${Math.round(insights.completedPercent)}%`}
-                </Text>
-                <Text style={styles.summaryLabel}>concluídos</Text>
-              </GlassSurface>
-              <GlassSurface style={styles.summaryCard}>
-                <Text style={styles.summaryValue}>
-                  {insights.executionPercent === null
-                    ? '—'
-                    : `${Math.round(insights.executionPercent)}%`}
-                </Text>
-                <Text style={styles.summaryLabel}>do tempo planejado</Text>
-              </GlassSurface>
-              <GlassSurface style={styles.summaryCard}>
-                <Text style={styles.summaryValue}>
-                  {insights.reviewedDays}
-                </Text>
-                <Text style={styles.summaryLabel}>dias revisados</Text>
-              </GlassSurface>
-            </View>
+        {!isLoading && !loadError && appointmentsToReview.length > 0 ? (
+          <AppointmentReviewList
+            appointments={appointmentsToReview}
+            onReview={openReview}
+          />
+        ) : null}
 
-            <GlassSurface style={styles.chartCard}>
-              <Text style={styles.sectionEyebrow}>PLANO × EXECUÇÃO</Text>
-              <Text style={styles.chartTitle}>Últimos dias revisados</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showDetails }}
+          onPress={() => setShowDetails((open) => !open)}
+          style={styles.detailsToggle}
+        >
+          <Text style={styles.detailsToggleText}>
+            {showDetails ? 'Ocultar detalhes' : 'Ver detalhes'}
+          </Text>
+        </Pressable>
+
+        {showDetails ? (
+          <>
+            {insights.reviewedAppointments > 0 ? (
+              <View style={styles.section}>
+                            <Text style={styles.chartTitle}>Últimos dias revisados</Text>
               {insights.recentDays.length === 0 ? (
                 <Text style={styles.chartEmptyText}>
                   Ainda não há dias revisados neste período.
@@ -306,63 +288,25 @@ export function InsightsScreen() {
                   <Text style={styles.legendText}>Executado</Text>
                 </View>
               </View>
-            </GlassSurface>
-
-            <GlassSurface style={styles.chartCard}>
-              <Text style={styles.sectionEyebrow}>RITMO DA SEMANA</Text>
-              <Text style={styles.chartTitle}>Execução por dia</Text>
-              {insights.weekdays.length === 0 ? (
-                <Text style={styles.chartEmptyText}>
-                  Revise alguns compromissos para revelar seu ritmo.
+                <Text style={styles.chartNote}>
+                  {insights.reviewedAppointments} compromissos revisados em{' '}
+                  {insights.reviewedDays} dias.{' '}
+                  {formatDuration(insights.totalExecutedMinutes)} executados de{' '}
+                  {formatDuration(insights.totalPlannedMinutes)} planejados.
                 </Text>
-              ) : (
-                <View style={styles.weekdayList}>
-                  {insights.weekdays.map((weekday) => (
-                    <View
-                      key={weekday.weekdayIndex}
-                      accessibilityRole="text"
-                      accessibilityLabel={`${weekday.label}: ${weekday.executionPercent === null ? 'sem dados' : `${Math.round(weekday.executionPercent)} por cento de execução`} em ${weekday.reviewedAppointments} compromissos revisados`}
-                      style={styles.weekdayRow}
-                    >
-                      <Text style={styles.weekdayLabel}>{weekday.label}</Text>
-                      <View style={styles.weekdayTrack}>
-                        <View
-                          style={[
-                            styles.weekdayBar,
-                            {
-                              width: `${Math.min(100, weekday.executionPercent ?? 0)}%`,
-                            },
-                          ]}
-                        />
-                      </View>
-                      <Text style={styles.weekdayValue}>
-                        {weekday.executionPercent === null
-                          ? '—'
-                          : `${Math.round(weekday.executionPercent)}%`}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              )}
-              <Text style={styles.chartNote}>
-                {insights.reviewedAppointments} compromissos revisados ·{' '}
-                {formatDuration(insights.totalExecutedMinutes)} executados de{' '}
-                {formatDuration(insights.totalPlannedMinutes)} planejados
-              </Text>
-            </GlassSurface>
+              </View>
+            ) : null}
+            <TodoHistoryDashboard
+              activeRoutineCount={
+                templates.filter((template) => template.isActive).length
+              }
+              error={historyError}
+              insights={todoInsights}
+              isLoading={isHistoryLoading}
+              onRetry={reloadTodos}
+            />
           </>
-        )}
-
-        {!isLoading && !loadError ? (
-          <AppointmentReviewList
-            appointments={appointmentsToReview}
-            onReview={openReview}
-          />
         ) : null}
-
-        <Text style={styles.footer}>
-          Padrões calculados apenas com compromissos revisados.
-        </Text>
       </ScrollView>
       <AppointmentOutcomeModal
         appointment={selectedAppointment}

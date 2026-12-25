@@ -1,20 +1,13 @@
 import { useState } from 'react';
-import {
-  CalendarDays,
-  Clock3,
-  Timer,
-  Trash2,
-} from 'lucide-react-native';
+import { Timer, Trash2 } from 'lucide-react-native';
 import { Alert, Platform, Pressable, Text, View } from 'react-native';
 import type { Appointment } from '../../lib/appointments';
-import { formatDateKey } from '../../lib/appointments';
 import { useAppointments } from '../../providers/AppointmentsProvider';
 import { usePager } from '../../providers/PagerProvider';
 import { usePomodoro } from '../../providers/PomodoroProvider';
 import { styles } from '../../styles/calendar.styles';
 import { colors } from '../../theme/colors';
-import { GlassSurface } from '../GlassSurface';
-import { atMidnight, capitalize, calendarDateKey } from './calendarUtils';
+import { calendarDateKey } from './calendarUtils';
 
 export function SelectedDayAgenda({
   date,
@@ -32,16 +25,16 @@ export function SelectedDayAgenda({
   const { deleteAppointment } = useAppointments();
   const { startFocus, isSettingsLoading } = usePomodoro();
   const { goToPage } = usePager();
+  const [openId, setOpenId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const isToday = calendarDateKey(date) === formatDateKey(atMidnight(new Date()));
   const selectedDayLabel = new Intl.DateTimeFormat('pt-BR', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   }).format(date);
-  const dayAppointments = appointments.filter(
-    (appointment) => appointment.date === calendarDateKey(date),
-  );
+  const dayAppointments = appointments
+    .filter((appointment) => appointment.date === calendarDateKey(date))
+    .sort((first, second) => first.time.localeCompare(second.time));
 
   async function removeAppointment(appointment: Appointment) {
     setDeletingId(appointment.id);
@@ -82,42 +75,42 @@ export function SelectedDayAgenda({
   }
 
   return (
-    <>
-      <View style={styles.agendaHeading}>
-        <View style={styles.agendaHeadingText}>
-          <Text style={styles.sectionEyebrow}>COMPROMISSOS</Text>
-          <Text style={styles.sectionTitle}>{capitalize(selectedDayLabel)}</Text>
-        </View>
-        <View style={styles.countBadge}>
-          <Text style={styles.countText}>
-            {String(dayAppointments.length).padStart(2, '0')}
-          </Text>
-        </View>
-      </View>
+    <View style={styles.agenda}>
+      <Text style={styles.agendaDate}>{selectedDayLabel}</Text>
 
       {loadError ? (
-        <GlassSurface style={styles.messageCard}>
+        <>
           <Text style={styles.errorText}>{loadError}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={onRetry}
-            style={({ pressed }) => [
-              styles.retryButton,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Text style={styles.retryButtonText}>Tentar novamente</Text>
+          <Pressable accessibilityRole="button" onPress={onRetry}>
+            <Text style={styles.retryText}>Tentar novamente</Text>
           </Pressable>
-        </GlassSurface>
+        </>
       ) : isLoading ? (
-        <GlassSurface style={styles.messageCard}>
-          <Text style={styles.emptyDescription}>Carregando compromissos...</Text>
-        </GlassSurface>
-      ) : dayAppointments.length > 0 ? (
-        <View style={styles.appointmentList}>
-          {dayAppointments.map((appointment) => (
-            <GlassSurface key={appointment.id} style={styles.appointmentCard}>
-              <View style={styles.appointmentCardTop}>
+        <Text style={styles.message}>Carregando compromissos...</Text>
+      ) : dayAppointments.length === 0 ? (
+        <Text style={styles.message}>Dia livre</Text>
+      ) : (
+        dayAppointments.map((appointment) => {
+          const isOpen = openId === appointment.id;
+
+          return (
+            <View key={appointment.id}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${appointment.title}, ${appointment.time}`}
+                accessibilityState={{ expanded: isOpen }}
+                onPress={() => setOpenId(isOpen ? null : appointment.id)}
+                style={({ pressed }) => [
+                  styles.appointmentRow,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <View style={styles.timeColumn}>
+                  <Text style={styles.startTime}>{appointment.time}</Text>
+                  {appointment.endTime ? (
+                    <Text style={styles.endTime}>{appointment.endTime}</Text>
+                  ) : null}
+                </View>
                 <View style={styles.appointmentDetails}>
                   <Text numberOfLines={2} style={styles.appointmentTitle}>
                     {appointment.title}
@@ -128,6 +121,8 @@ export function SelectedDayAgenda({
                     </Text>
                   ) : null}
                 </View>
+              </Pressable>
+              {isOpen ? (
                 <View style={styles.appointmentActions}>
                   <Pressable
                     accessibilityRole="button"
@@ -140,78 +135,30 @@ export function SelectedDayAgenda({
                       });
                       goToPage('pomodoro');
                     }}
-                    style={({ pressed }) => [
-                      styles.focusAppointmentButton,
-                      isSettingsLoading && styles.disabledFocusButton,
-                      pressed && styles.pressed,
-                    ]}
+                    style={[styles.action, isSettingsLoading && styles.disabled]}
                   >
-                    <Timer color={colors.gold} size={17} />
-                    <Text style={styles.focusAppointmentButtonText}>Foco</Text>
+                    <Timer color={colors.cyan} size={16} />
+                    <Text style={styles.focusText}>Focar</Text>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Apagar ${appointment.title}`}
                     disabled={deletingId === appointment.id}
                     onPress={() => confirmAppointmentRemoval(appointment)}
-                    style={({ pressed }) => [
-                      styles.deleteAppointmentButton,
-                      deletingId === appointment.id &&
-                        styles.disabledDeleteButton,
-                      pressed && styles.pressed,
+                    style={[
+                      styles.action,
+                      deletingId === appointment.id && styles.disabled,
                     ]}
                   >
-                    <Trash2 color={colors.error} size={16} strokeWidth={2} />
+                    <Trash2 color={colors.error} size={16} />
+                    <Text style={styles.deleteText}>Apagar</Text>
                   </Pressable>
                 </View>
-              </View>
-              <View style={styles.appointmentTimePanel}>
-                <View style={styles.appointmentTimeHeading}>
-                  <Clock3 color={colors.gold} size={14} />
-                  <Text style={styles.appointmentTimeHeadingText}>HORÁRIO</Text>
-                </View>
-                <View style={styles.appointmentTimeRange}>
-                  <View
-                    style={[
-                      styles.appointmentTimeValue,
-                      !appointment.endTime &&
-                        styles.singleAppointmentTimeValue,
-                    ]}
-                  >
-                    <Text style={styles.appointmentTimeValueLabel}>INÍCIO</Text>
-                    <Text style={styles.appointmentTimeText}>
-                      {appointment.time}
-                    </Text>
-                  </View>
-                  {appointment.endTime ? (
-                    <>
-                      <Text style={styles.appointmentTimeSeparator}>–</Text>
-                      <View style={styles.appointmentTimeValue}>
-                        <Text style={styles.appointmentTimeValueLabel}>FIM</Text>
-                        <Text style={styles.appointmentTimeText}>
-                          {appointment.endTime}
-                        </Text>
-                      </View>
-                    </>
-                  ) : null}
-                </View>
-              </View>
-            </GlassSurface>
-          ))}
-        </View>
-      ) : (
-        <GlassSurface style={styles.emptyCard}>
-          <View style={styles.emptyIcon}>
-            <CalendarDays color={colors.goldMuted} size={21} strokeWidth={1.7} />
-          </View>
-          <Text style={styles.emptyTitle}>
-            {isToday ? 'Seu dia está livre' : 'Nenhum compromisso por aqui'}
-          </Text>
-          <Text style={styles.emptyDescription}>
-            Seus compromissos aparecerão aqui.
-          </Text>
-        </GlassSurface>
+              ) : null}
+            </View>
+          );
+        })
       )}
-    </>
+    </View>
   );
 }

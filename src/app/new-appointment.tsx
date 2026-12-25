@@ -224,14 +224,13 @@ export default function NewAppointmentScreen() {
               <ChevronLeft color={colors.text} size={20} />
             </Pressable>
             <View style={styles.headerTitle}>
-              <Text style={styles.eyebrow}>ARKA · REGISTRO ARCANO</Text>
               <Text style={styles.screenTitle}>Novo compromisso</Text>
             </View>
           </View>
 
-          <GlassSurface style={styles.formCard}>
+          <View>
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>TÍTULO</Text>
+              <Text style={styles.fieldLabel}>Título</Text>
               <TextInput
                 accessibilityLabel="Título do compromisso"
                 autoCapitalize="sentences"
@@ -248,7 +247,7 @@ export default function NewAppointmentScreen() {
             <View style={styles.fieldDivider} />
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>DATA</Text>
+              <Text style={styles.fieldLabel}>Data</Text>
               {Platform.OS === 'web' ? (
                 <TextInput
                   accessibilityLabel="Data do compromisso"
@@ -288,7 +287,7 @@ export default function NewAppointmentScreen() {
 
             <View style={styles.fieldRow}>
               <View style={[styles.fieldGroup, styles.halfField]}>
-                <Text style={styles.fieldLabel}>HORÁRIO INICIAL</Text>
+                <Text style={styles.fieldLabel}>Início</Text>
                 {Platform.OS === 'web' ? (
                   <TextInput
                     accessibilityLabel="Horário inicial do compromisso"
@@ -327,7 +326,7 @@ export default function NewAppointmentScreen() {
               </View>
 
               <View style={[styles.fieldGroup, styles.halfField, styles.rightField]}>
-                <Text style={styles.fieldLabel}>HORÁRIO FINAL</Text>
+                <Text style={styles.fieldLabel}>Fim</Text>
                 {Platform.OS === 'web' ? (
                   <TextInput
                     accessibilityLabel="Horário final do compromisso"
@@ -369,7 +368,6 @@ export default function NewAppointmentScreen() {
             <View style={styles.fieldDivider} />
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>LIMITE DIÁRIO</Text>
               <Pressable
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: isMeeting }}
@@ -389,9 +387,6 @@ export default function NewAppointmentScreen() {
                 </View>
                 <View style={styles.meetingToggleCopy}>
                   <Text style={styles.meetingToggleTitle}>Conta como reunião</Text>
-                  <Text style={styles.meetingToggleDescription}>
-                    Considera este compromisso no limite diário de reuniões.
-                  </Text>
                 </View>
               </Pressable>
             </View>
@@ -399,7 +394,7 @@ export default function NewAppointmentScreen() {
             <View style={styles.fieldDivider} />
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>OBSERVAÇÕES · OPCIONAL</Text>
+              <Text style={styles.fieldLabel}>Observações (opcional)</Text>
               <TextInput
                 accessibilityLabel="Observações do compromisso"
                 maxLength={240}
@@ -412,7 +407,7 @@ export default function NewAppointmentScreen() {
                 value={notes}
               />
             </View>
-          </GlassSurface>
+          </View>
 
           {Platform.OS === 'ios' && pickerMode ? (
             <GlassSurface style={styles.iosPickerCard}>
@@ -460,7 +455,6 @@ export default function NewAppointmentScreen() {
               {isLoading ? 'Carregando agenda...' : isSaving ? 'Salvando...' : 'Salvar compromisso'}
             </Text>
           </Pressable>
-          <Text style={styles.localNote}>Salvo apenas neste aparelho.</Text>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>

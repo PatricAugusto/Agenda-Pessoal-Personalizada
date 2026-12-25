@@ -1,9 +1,8 @@
-import { Lightbulb, RotateCcw } from 'lucide-react-native';
+import { RotateCcw } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import type { TodoHistoryInsights } from '../../lib/todoHistory';
 import { colors } from '../../theme/colors';
 import { styles } from '../../styles/insights.styles';
-import { GlassSurface } from '../GlassSurface';
 
 export function TodoHistoryDashboard({
   insights,
@@ -19,14 +18,10 @@ export function TodoHistoryDashboard({
   onRetry: () => void;
 }) {
   return (
-    <GlassSurface style={styles.todoDashboard}>
+    <View style={styles.todoDashboard}>
       <View style={styles.todoDashboardHeader}>
-        <View style={styles.todoDashboardIcon}>
-          <Lightbulb color={colors.cyan} size={17} />
-        </View>
         <View style={styles.todoDashboardHeading}>
-          <Text style={styles.todoDashboardEyebrow}>MISSÕES · 30 DIAS</Text>
-          <Text style={styles.todoDashboardTitle}>Seu ritmo no To-do</Text>
+          <Text style={styles.todoDashboardTitle}>Tarefas em 30 dias</Text>
         </View>
         <Text style={styles.todoRoutineBadge}>
           {activeRoutineCount} rotinas
@@ -147,6 +142,6 @@ export function TodoHistoryDashboard({
           </View>
         </>
       )}
-    </GlassSurface>
+    </View>
   );
 }

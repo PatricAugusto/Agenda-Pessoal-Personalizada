@@ -96,13 +96,12 @@ describe('TodoScreen', () => {
   it('adds a daily task and displays progress and the empty state', async () => {
     await render(<TodoScreen />);
 
-    expect(screen.getByText('Tarefas do dia')).toBeTruthy();
     expect(screen.getByText('Sua lista está livre')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Nova tarefa'), 'Ler 20 páginas');
     await fireEvent.press(screen.getByRole('button', { name: 'Adicionar tarefa' }));
 
     expect(addTodo).toHaveBeenCalledWith('Ler 20 páginas');
-    expect(screen.getByText('0 de 0 concluídas')).toBeTruthy();
+    expect(screen.getByText('0/0')).toBeTruthy();
   });
 
   it('creates a daily routine and lets the user rename it', async () => {
@@ -132,6 +131,7 @@ describe('TodoScreen', () => {
       reloadTodos,
     });
     await render(<TodoScreen />);
+    await fireEvent.press(screen.getByText('Rotinas diárias (1)'));
 
     await fireEvent.press(
       screen.getByRole('button', { name: 'Editar rotina Estudar inglês' }),
@@ -156,6 +156,7 @@ describe('TodoScreen', () => {
 
   it('creates a reusable daily routine from its dedicated field', async () => {
     await render(<TodoScreen />);
+    await fireEvent.press(screen.getByText('Criar rotina diária'));
 
     await fireEvent.changeText(
       screen.getByLabelText('Nome da rotina diária'),
@@ -280,10 +281,15 @@ describe('CalendarScreen', () => {
     await render(<CalendarScreen />);
 
     await fireEvent.press(screen.getByText('Semana'));
-    expect(screen.getByText('VISÃO SEMANAL')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Semana' }).props.accessibilityState
+        .selected,
+    ).toBe(true);
 
     await fireEvent.press(screen.getByText('Dia'));
-    await fireEvent.press(screen.getByText('Agendar compromisso'));
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Agendar compromisso' }),
+    );
     expect(router.push).toHaveBeenCalledWith({
       pathname: '/new-appointment',
       params: { date: formatDateKey(new Date()) },
@@ -360,13 +366,13 @@ describe('InsightsScreen', () => {
 
     await render(<InsightsScreen />);
 
-    expect(screen.getByText('Histórico de decisões e padrões')).toBeTruthy();
-    expect(screen.getByText('Seu ritmo no To-do')).toBeTruthy();
+    expect(screen.getByText('do planejado, feito')).toBeTruthy();
+    expect(screen.queryByText('Tarefas em 30 dias')).toBeNull();
+    await fireEvent.press(screen.getByText('Ver detalhes'));
+    expect(screen.getByText('Tarefas em 30 dias')).toBeTruthy();
     expect(screen.getByText('Tarefas mais recorrentes')).toBeTruthy();
     expect(screen.getByText('1 de 2 concluídas')).toBeTruthy();
-    expect(screen.getByText('Construa seu histórico')).toBeTruthy();
     expect(screen.getByText('Últimos dias revisados')).toBeTruthy();
-    expect(screen.getByText('Execução por dia')).toBeTruthy();
     await fireEvent.press(
       screen.getByRole('button', {
         name: 'Registrar execução de Estudar inglês',
@@ -388,8 +394,10 @@ describe('PomodoroScreen', () => {
     await render(<PomodoroScreen />);
 
     expect(screen.getByLabelText('Tempo restante 25:00')).toBeTruthy();
-    expect(screen.getByText('CICLO DE FOCO · 25 MIN')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Iniciar foco'));
+    expect(screen.getByText('25 min de foco, 5 de pausa')).toBeTruthy();
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Iniciar foco' }),
+    );
     await fireEvent.press(
       screen.getByRole('button', { name: 'Reiniciar intervalo' }),
     );
@@ -412,7 +420,7 @@ describe('PomodoroScreen', () => {
     expect(screen.getByText('SELO DE PROTEÇÃO')).toBeTruthy();
     expect(screen.getByLabelText('Tempo restante 12:00')).toBeTruthy();
     expect(screen.getByText('Revisar planejamento')).toBeTruthy();
-    expect(screen.queryByText('PERSONALIZE SEU CICLO')).toBeNull();
+    expect(screen.queryByText('25 min de foco, 5 de pausa')).toBeNull();
 
     await fireEvent.press(
       screen.getByRole('button', { name: 'Encerrar selo' }),
@@ -425,6 +433,7 @@ describe('PomodoroScreen', () => {
 
   it('saves customized focus and break durations', async () => {
     await render(<PomodoroScreen />);
+    await fireEvent.press(screen.getByText('25 min de foco, 5 de pausa'));
 
     await fireEvent.changeText(
       screen.getByLabelText('Duração do foco em minutos'),
@@ -434,7 +443,7 @@ describe('PomodoroScreen', () => {
       screen.getByLabelText('Duração da pausa em minutos'),
       '8',
     );
-    await fireEvent.press(screen.getByText('Salvar tempos'));
+    await fireEvent.press(screen.getByText('Salvar'));
 
     expect(updatePomodoroSettings).toHaveBeenCalledWith({
       focusMinutes: 40,
@@ -447,12 +456,13 @@ describe('PomodoroScreen', () => {
 
   it('rejects a pause duration outside the allowed range', async () => {
     await render(<PomodoroScreen />);
+    await fireEvent.press(screen.getByText('25 min de foco, 5 de pausa'));
 
     await fireEvent.changeText(
       screen.getByLabelText('Duração da pausa em minutos'),
       '0',
     );
-    await fireEvent.press(screen.getByText('Salvar tempos'));
+    await fireEvent.press(screen.getByText('Salvar'));
 
     expect(
       await screen.findByText('A pausa deve estar entre 1 e 60 minutos.'),

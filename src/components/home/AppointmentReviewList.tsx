@@ -97,20 +97,10 @@ export function AppointmentReviewList({
 }) {
   return (
     <>
-      <View style={styles.reviewHeading}>
-        <View>
-          <Text style={styles.sectionEyebrow}>FECHAMENTO</Text>
-          <Text style={styles.sectionTitle}>Revisar compromissos</Text>
-        </View>
-        <View style={styles.reviewCount}>
-          <Text style={styles.reviewCountText}>
-            {String(appointments.length).padStart(2, '0')}
-          </Text>
-        </View>
-      </View>
+      <Text style={styles.reviewSectionTitle}>Revisão</Text>
 
       {appointments.length > 0 ? (
-        <GlassSurface style={styles.reviewList}>
+        <View style={styles.reviewList}>
           {appointments.map((appointment, index) => (
             <View key={appointment.id}>
               {index > 0 ? <View style={styles.reviewDivider} /> : null}
@@ -120,7 +110,7 @@ export function AppointmentReviewList({
               />
             </View>
           ))}
-        </GlassSurface>
+        </View>
       ) : (
         <GlassSurface style={styles.emptyReviewCard}>
           <CircleCheck color={colors.gold} size={20} />

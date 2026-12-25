@@ -5,76 +5,65 @@ import {
   Pressable,
   ScrollView,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
-import { CalendarDays, ChevronRight, ListChecks } from 'lucide-react-native';
+import { formatDateKey } from '../lib/appointments';
+import { useAppointments } from '../providers/AppointmentsProvider';
 import { usePager } from '../providers/PagerProvider';
 import { styles } from '../styles/welcome.styles';
-import { colors } from '../theme/colors';
-import { ArkaBrand } from './ArkaBrand';
 import { ArkaSigil } from './ArkaSigil';
-import { GlassSurface } from './GlassSurface';
 
 export function WelcomeScreen() {
   const { goToPage } = usePager();
+  const { appointments, isLoading } = useAppointments();
+  const window = useWindowDimensions();
   const [rotation] = useState(() => new Animated.Value(0));
-  const [counterRotation] = useState(() => new Animated.Value(0));
-  const [pulse] = useState(() => new Animated.Value(0));
   const useNativeDriver = Platform.OS !== 'web';
 
   useEffect(() => {
-    const outerOrbit = Animated.loop(
+    const orbit = Animated.loop(
       Animated.timing(rotation, {
-        toValue: 1,
-        duration: 36_000,
-        useNativeDriver,
-      }),
-    );
-    const innerOrbit = Animated.loop(
-      Animated.timing(counterRotation, {
         toValue: 1,
         duration: 48_000,
         useNativeDriver,
       }),
     );
-    const breathingGlow = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, {
-          toValue: 1,
-          duration: 3_200,
-          useNativeDriver,
-        }),
-        Animated.timing(pulse, {
-          toValue: 0,
-          duration: 3_200,
-          useNativeDriver,
-        }),
-      ]),
-    );
+    orbit.start();
+    return () => orbit.stop();
+  }, [rotation, useNativeDriver]);
 
-    outerOrbit.start();
-    innerOrbit.start();
-    breathingGlow.start();
-
-    return () => {
-      outerOrbit.stop();
-      innerOrbit.stop();
-      breathingGlow.stop();
-    };
-  }, [counterRotation, pulse, rotation, useNativeDriver]);
-
-  const outerRotation = rotation.interpolate({
+  const clockwise = rotation.interpolate({
     inputRange: [0, 1],
     outputRange: ['0deg', '360deg'],
   });
-  const innerRotation = counterRotation.interpolate({
+  const counterClockwise = rotation.interpolate({
     inputRange: [0, 1],
     outputRange: ['0deg', '-360deg'],
   });
-  const glowOpacity = pulse.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.35, 0.8],
+
+  const stage = Math.min(window.width - 40, window.height * 0.46, 400);
+  const circle = (size: number) => ({
+    width: size,
+    height: size,
+    borderRadius: size / 2,
   });
+
+  const now = new Date();
+  const todayKey = formatDateKey(now);
+  const currentTime = now.toTimeString().slice(0, 5);
+  const nextAppointment = appointments
+    .filter(
+      (appointment) =>
+        appointment.date === todayKey &&
+        (appointment.endTime ?? appointment.time) >= currentTime,
+    )
+    .sort((first, second) => first.time.localeCompare(second.time))[0];
+  const dateLabel = new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(now);
 
   return (
     <View style={styles.safeArea}>
@@ -82,86 +71,55 @@ export function WelcomeScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
-          <ArkaBrand />
-          <View style={styles.statusBadge}>
-            <View style={styles.statusDot} />
-            <Text style={styles.statusText}>SISTEMA ATIVO</Text>
-          </View>
-        </View>
-
-        <View style={styles.intro}>
-          <Text style={styles.eyebrow}>SEU ESPAÇO, SEU RITMO</Text>
-          <Text style={styles.title}>
-            Um dia de cada vez.
-            {'\n'}
-            <Text style={styles.titleAccent}>Com intenção.</Text>
-          </Text>
-          <Text style={styles.subtitle}>
-            Organize o que importa e transforme planos em presença.
-          </Text>
-        </View>
+        <Text style={styles.date}>{dateLabel}</Text>
 
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           pointerEvents="none"
-          style={styles.sigilStage}
+          style={[styles.sigilStage, { width: stage, height: stage }]}
         >
           <Animated.View
             style={[
               styles.outerOrbit,
-              { transform: [{ rotate: outerRotation }] },
+              circle(stage),
+              { transform: [{ rotate: clockwise }] },
             ]}
           >
-            <View style={styles.goldMarker} />
-            <View style={styles.cyanMarker} />
+            <View style={styles.marker} />
           </Animated.View>
           <Animated.View
             style={[
               styles.innerOrbit,
-              { transform: [{ rotate: innerRotation }], opacity: glowOpacity },
+              circle(stage * 0.84),
+              { transform: [{ rotate: counterClockwise }] },
             ]}
           >
-            <View style={styles.orbitDiamond} />
+            <View style={[styles.marker, styles.cyanMarker]} />
           </Animated.View>
-          <Animated.View style={{ opacity: glowOpacity }}>
-            <ArkaSigil size={184} />
-          </Animated.View>
+          <ArkaSigil size={stage * 0.7} />
         </View>
 
-        <GlassSurface style={styles.mantra}>
-          <Text style={styles.mantraEyebrow}>ALINHE · ESCOLHA · REALIZE</Text>
-          <Text style={styles.mantraText}>
-            Clareza para o agora. Espaço para o que vem.
-          </Text>
-        </GlassSurface>
-
-        <View style={styles.actions}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => goToPage('calendar')}
-            style={({ pressed }) => [
-              styles.primaryAction,
-              pressed && styles.pressed,
-            ]}
-          >
-            <CalendarDays color={colors.background} size={18} />
-            <Text style={styles.primaryActionText}>Abrir calendário</Text>
-            <ChevronRight color={colors.background} size={17} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => goToPage('todo')}
-            style={({ pressed }) => [
-              styles.secondaryAction,
-              pressed && styles.pressed,
-            ]}
-          >
-            <ListChecks color={colors.cyan} size={17} />
-            <Text style={styles.secondaryActionText}>Ver minhas tarefas</Text>
-            <ChevronRight color={colors.cyan} size={16} />
-          </Pressable>
+        <View style={styles.footer}>
+          <Text style={styles.title}>Um dia de cada vez.</Text>
+          {isLoading ? null : (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => goToPage('calendar')}
+              style={({ pressed }) => [styles.next, pressed && styles.pressed]}
+            >
+              {nextAppointment ? (
+                <>
+                  <Text style={styles.nextTime}>{nextAppointment.time}</Text>
+                  <Text numberOfLines={1} style={styles.nextTitle}>
+                    {nextAppointment.title}
+                  </Text>
+                </>
+              ) : (
+                <Text style={styles.nextTitle}>Nada mais para hoje</Text>
+              )}
+            </Pressable>
+          )}
         </View>
       </ScrollView>
     </View>

@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { colors } from '../theme/colors';
+import { displayFont } from '../theme/typography';
 
 export const styles = StyleSheet.create({
   container: {
@@ -12,33 +13,32 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingLeft: 22,
-    paddingRight: 14,
+    paddingTop: 8,
+    paddingLeft: 28,
+    paddingRight: 18,
   },
   pageName: {
-    color: colors.cyan,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
+    color: colors.text,
+    fontFamily: displayFont,
+    fontSize: 24,
   },
   dots: {
     flexDirection: 'row',
   },
   dotButton: {
-    minWidth: 30,
-    minHeight: 40,
+    minWidth: 24,
+    minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
   dot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
+    width: 5,
+    height: 5,
+    borderRadius: 3,
     backgroundColor: colors.dimmed,
   },
   activeDot: {
-    width: 18,
-    backgroundColor: colors.cyan,
+    width: 16,
+    backgroundColor: colors.gold,
   },
 });

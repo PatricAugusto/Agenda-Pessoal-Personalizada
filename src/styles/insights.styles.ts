@@ -1,7 +1,50 @@
 import { StyleSheet } from 'react-native';
 import { colors } from '../theme/colors';
+import { displayFont } from '../theme/typography';
 
 export const styles = StyleSheet.create({
+  section: {
+    marginTop: 16,
+  },
+  detailsToggleText: {
+    color: colors.textMuted,
+    fontSize: 13,
+  },
+  detailsToggle: {
+    minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  weekdayColumn: {
+    alignItems: 'center',
+    width: 28,
+  },
+  weekdayColumns: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 18,
+    marginTop: 28,
+  },
+  errorText: {
+    color: colors.error,
+    fontSize: 13,
+  },
+  message: {
+    marginTop: 20,
+    color: colors.dimmed,
+    fontSize: 14,
+    textAlign: 'center',
+  },
+  ringLabel: {
+    color: colors.textMuted,
+    fontSize: 13,
+  },
+  ringValue: {
+    color: colors.text,
+    fontFamily: displayFont,
+    fontSize: 52,
+  },
   safeArea: {
     flex: 1,
     width: '100%',
@@ -10,51 +53,12 @@ export const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   content: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 28,
     paddingTop: 16,
-    paddingBottom: 24,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerBadge: {
-    color: colors.cyan,
-    fontSize: 8,
-    fontWeight: '700',
-    letterSpacing: 0.9,
-  },
-  greeting: {
-    marginTop: 31,
-    marginBottom: 19,
-  },
-  eyebrow: {
-    marginBottom: 8,
-    color: colors.gold,
-    fontSize: 9,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-  },
-  title: {
-    color: colors.text,
-    fontSize: 27,
-    fontWeight: '700',
-    letterSpacing: -0.6,
-  },
-  subtitle: {
-    marginTop: 7,
-    color: colors.textMuted,
-    fontSize: 12,
-    lineHeight: 18,
+    paddingBottom: 32,
   },
   todoDashboard: {
-    marginBottom: 13,
-    padding: 15,
-    borderRadius: 17,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: 'rgba(11, 19, 43, 0.9)',
+    marginTop: 24,
   },
   todoDashboardHeader: {
     flexDirection: 'row',
@@ -273,17 +277,18 @@ export const styles = StyleSheet.create({
     letterSpacing: 1.1,
   },
   recommendationTitle: {
-    marginTop: 12,
+    marginTop: 24,
     color: colors.text,
-    fontSize: 16,
-    fontWeight: '700',
-    lineHeight: 22,
+    fontFamily: displayFont,
+    fontSize: 21,
+    textAlign: 'center',
   },
   recommendationDetail: {
-    marginTop: 6,
+    marginTop: 8,
     color: colors.textMuted,
-    fontSize: 11,
-    lineHeight: 17,
+    fontSize: 14,
+    lineHeight: 21,
+    textAlign: 'center',
   },
   summaryRow: {
     flexDirection: 'row',
@@ -405,21 +410,22 @@ export const styles = StyleSheet.create({
     marginBottom: 11,
   },
   weekdayLabel: {
-    width: 34,
-    color: colors.textMuted,
-    fontSize: 10,
+    marginTop: 8,
+    color: colors.dimmed,
+    fontSize: 11,
   },
   weekdayTrack: {
-    flex: 1,
-    height: 7,
+    width: 6,
+    height: 90,
+    justifyContent: 'flex-end',
     overflow: 'hidden',
-    borderRadius: 5,
+    borderRadius: 3,
     backgroundColor: colors.trackBackground,
   },
   weekdayBar: {
-    height: '100%',
-    borderRadius: 5,
-    backgroundColor: colors.violet,
+    width: '100%',
+    borderRadius: 3,
+    backgroundColor: colors.cyan,
   },
   weekdayValue: {
     width: 37,
@@ -466,10 +472,9 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.surfaceRaised,
   },
   retryText: {
-    marginLeft: 6,
+    paddingVertical: 12,
     color: colors.gold,
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 13,
   },
   footer: {
     marginTop: 17,

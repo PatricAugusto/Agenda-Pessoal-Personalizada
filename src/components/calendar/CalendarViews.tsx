@@ -1,10 +1,8 @@
 import { Pressable, Text, View } from 'react-native';
 import { styles } from '../../styles/calendar.styles';
-import { GlassSurface } from '../GlassSurface';
 import {
   addDays,
   calendarDateKey,
-  capitalize,
   monthDates,
   startOfWeek,
   weekdayLabel,
@@ -30,7 +28,7 @@ export function MonthCalendar({
   );
 
   return (
-    <GlassSurface style={styles.calendarCard}>
+    <View style={styles.calendarCard}>
       <View style={styles.weekdayRow}>
         {weekdayLabels.map((label) => (
           <View key={label} style={styles.weekdayCell}>
@@ -105,7 +103,7 @@ export function MonthCalendar({
           })}
         </View>
       ))}
-    </GlassSurface>
+    </View>
   );
 }
 
@@ -119,7 +117,7 @@ export function WeekCalendar({
   const dates = Array.from({ length: 7 }, (_, index) => addDays(firstDay, index));
 
   return (
-    <GlassSurface style={styles.weekCard}>
+    <View style={styles.weekCard}>
       {dates.map((date) => {
         const dateKey = calendarDateKey(date);
         const isSelected = dateKey === calendarDateKey(selectedDate);
@@ -189,34 +187,6 @@ export function WeekCalendar({
           </Pressable>
         );
       })}
-    </GlassSurface>
-  );
-}
-
-export function SelectedDateCard({ date, todayKey }: { date: Date; todayKey: string }) {
-  return (
-    <GlassSurface style={styles.dayFocusCard}>
-      <View style={styles.dayNumberCard}>
-        <Text style={styles.dayNumber}>
-          {new Intl.DateTimeFormat('pt-BR', { day: '2-digit' }).format(date)}
-        </Text>
-      </View>
-      <View style={styles.dayFocusText}>
-        <Text style={styles.dayWeekday}>{weekdayLabel(date)}</Text>
-        <Text style={styles.dayMonth}>
-          {capitalize(
-            new Intl.DateTimeFormat('pt-BR', {
-              month: 'long',
-              year: 'numeric',
-            }).format(date),
-          )}
-        </Text>
-      </View>
-      {calendarDateKey(date) === todayKey ? (
-        <View style={styles.todayTag}>
-          <Text style={styles.todayTagText}>HOJE</Text>
-        </View>
-      ) : null}
-    </GlassSurface>
+    </View>
   );
 }

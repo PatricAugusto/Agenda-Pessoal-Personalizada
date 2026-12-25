@@ -5,7 +5,6 @@ import { usePomodoro } from '../../../providers/PomodoroProvider';
 import { makeAppointment } from '../../../test/fixtures';
 import {
   MonthCalendar,
-  SelectedDateCard,
   WeekCalendar,
 } from '../CalendarViews';
 import { SelectedDayAgenda } from '../SelectedDayAgenda';
@@ -102,15 +101,6 @@ describe('WeekCalendar', () => {
   });
 });
 
-describe('SelectedDateCard', () => {
-  it('identifies the current day', async () => {
-    await render(<SelectedDateCard date={selectedDate} todayKey={todayKey} />);
-
-    expect(screen.getByText('18')).toBeTruthy();
-    expect(screen.getByText('HOJE')).toBeTruthy();
-  });
-});
-
 describe('SelectedDayAgenda', () => {
   it('shows the start and end times and starts focus for the selected appointment', async () => {
     const appointment = makeAppointment({
@@ -150,10 +140,13 @@ describe('SelectedDayAgenda', () => {
       />,
     );
 
-    expect(screen.getByText('INÍCIO')).toBeTruthy();
     expect(screen.getByText('09:30')).toBeTruthy();
-    expect(screen.getByText('FIM')).toBeTruthy();
     expect(screen.getByText('10:15')).toBeTruthy();
+    expect(screen.queryByText('Focar')).toBeNull();
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Revisão de planejamento, 09:30' }),
+    );
 
     await fireEvent.press(
       screen.getByRole('button', {

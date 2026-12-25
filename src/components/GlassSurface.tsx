@@ -8,8 +8,9 @@ import {
   type RefObject,
 } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { styles } from '../styles/glass.styles';
-import { ArkaSigil } from './ArkaSigil';
+import { colors } from '../theme/colors';
 
 const BlurTargetContext = createContext<
   RefObject<ComponentRef<typeof View> | null> | null
@@ -22,25 +23,15 @@ export function GlassCanvas({ children }: PropsWithChildren) {
     <View style={styles.canvas}>
       <BlurTargetView ref={blurTarget} style={StyleSheet.absoluteFill}>
         <View style={styles.backdrop} />
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          pointerEvents="none"
-          style={[styles.sigilWatermark, styles.upperSigil]}
-        >
-          <ArkaSigil size={440} />
-        </View>
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          pointerEvents="none"
-          style={[styles.sigilWatermark, styles.lowerSigil]}
-        >
-          <ArkaSigil size={320} />
-        </View>
-        <View style={[styles.glow, styles.topGlow]} />
-        <View style={[styles.glow, styles.bottomGlow]} />
-        <View style={[styles.glow, styles.goldGlow]} />
+        <Svg height={360} width="100%" style={styles.glow}>
+          <Defs>
+            <RadialGradient id="topGlow" cx="50%" cy="0%" rx="80%" ry="100%">
+              <Stop offset="0" stopColor={colors.violet} stopOpacity={0.22} />
+              <Stop offset="1" stopColor={colors.violet} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#topGlow)" />
+        </Svg>
       </BlurTargetView>
       <BlurTargetContext.Provider value={blurTarget}>
         {children}

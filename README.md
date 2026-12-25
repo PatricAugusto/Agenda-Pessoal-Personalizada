@@ -10,9 +10,15 @@ Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A 
 - Os pontos no topo mostram a tela atual e permitem ir direto a qualquer uma delas.
 - No Android, o botão voltar retorna ao Início antes de sair do app.
 
+## Interface
+
+- Cada tela destaca um elemento visual: sigilo, calendário, anel do timer, anel de tarefas e anel de execução.
+- Toque em um compromisso para focar ou apagar.
+- As durações do Pomodoro, as rotinas diárias e os detalhes dos Insights ficam recolhidos até você tocar neles.
+
 ## Tela inicial e capacidade
 
-- Ao abrir, a tela inicial apresenta o sigilo geométrico animado e atalhos para o calendário e as tarefas.
+- Ao abrir, a tela inicial apresenta o sigilo geométrico animado e o próximo compromisso do dia.
 - A visão diária mostra a eficiência: minutos executados em relação ao tempo planejado, com o desvio e os compromissos que ainda aguardam fechamento.
 - Ao fechar um compromisso, registre se foi concluído, parcial (com os minutos executados) ou desfeito.
 - A média dos últimos dias considera apenas dias revisados; a tela também sinaliza quando a agenda passa de 90% da capacidade.
@@ -37,7 +43,7 @@ Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. A 
 - Marque um compromisso como reunião ao cadastrá-lo para incluí-lo no limite diário.
 - O Pomodoro começa com sessões de foco de 25 minutos e pausas de 5 minutos; personalize as durações na própria tela e elas ficam salvas localmente.
 - O tempo de foco pode ser configurado entre 1 e 180 minutos, e a pausa entre 1 e 60 minutos. Alterações não interrompem um intervalo em andamento e passam a valer no próximo intervalo.
-- Use o ícone de timer em um compromisso para iniciar o foco vinculado a ele.
+- Toque em um compromisso e escolha **Focar** para iniciar o foco vinculado a ele.
 - Durante um intervalo de foco, **Ativar selo** abre o Modo Selo de Proteção: uma tela escurecida com o timer, o compromisso vinculado e o sigilo animado. Sair manualmente exige confirmação; o selo termina automaticamente com o intervalo.
 - O Selo de Proteção não bloqueia notificações do sistema. Para silenciá-las, ative **Não Perturbe** nas configurações do aparelho.
 - O efeito de vidro usa `expo-blur` e mantém os painéis em azul-noite, com acentos violeta, dourado e ciano em todas as telas principais.

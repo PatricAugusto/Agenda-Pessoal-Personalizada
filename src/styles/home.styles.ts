@@ -2,6 +2,11 @@ import { StyleSheet } from 'react-native';
 import { colors } from '../theme/colors';
 
 export const styles = StyleSheet.create({
+  reviewSectionTitle: {
+    marginTop: 28,
+    color: colors.textMuted,
+    fontSize: 13,
+  },
   safeArea: {
     flex: 1,
     width: '100%',
@@ -344,12 +349,7 @@ export const styles = StyleSheet.create({
     fontWeight: '700',
   },
   reviewList: {
-    paddingHorizontal: 13,
-    paddingVertical: 2,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    backgroundColor: colors.surface,
+    marginTop: 4,
   },
   reviewRow: {
     minHeight: 65,

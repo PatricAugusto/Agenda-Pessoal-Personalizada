@@ -8,20 +8,17 @@ import {
   ScrollView,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArkaBrand } from './ArkaBrand';
 import { ArkaSigil } from './ArkaSigil';
-import { GlassCanvas, GlassSurface } from './GlassSurface';
+import { GlassCanvas } from './GlassSurface';
+import { Ring } from './Ring';
 import { usePomodoro } from '../providers/PomodoroProvider';
 import type { PomodoroSettings } from '../lib/pomodoroSettings';
 import { colors } from '../theme/colors';
 import { styles } from '../styles/pomodoro.styles';
-
-const circleRadius = 110;
-const circleCircumference = 2 * Math.PI * circleRadius;
 
 function formatRemainingTime(totalSeconds: number) {
   const minutes = Math.floor(totalSeconds / 60);
@@ -123,6 +120,9 @@ export function PomodoroScreen() {
   );
   const [settingsMessage, setSettingsMessage] = useState<string | null>(null);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const window = useWindowDimensions();
+  const ringSize = Math.min(window.width - 56, window.height * 0.45, 340);
   const focusMinutesInput =
     settingsDraft?.focusMinutes ?? String(settings.focusMinutes);
   const breakMinutesInput =
@@ -137,6 +137,8 @@ export function PomodoroScreen() {
     completedFocusSessions === 0
       ? 0
       : ((completedFocusSessions - 1) % 4) + 1;
+
+  const canSeal = !isSettingsLoading && isRunning && isFocus;
 
   let actionLabel = isRunning ? 'Pausar' : 'Iniciar foco';
   if (isRunning) {
@@ -231,57 +233,41 @@ export function PomodoroScreen() {
 
   return (
     <View style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.heading}>
-        <View style={styles.brand}>
-          <ArkaBrand />
-        </View>
-        <Text style={styles.eyebrow}>NÚCLEO DE CONCENTRAÇÃO</Text>
-        <Text style={styles.title}>Câmara de foco</Text>
-        <Text style={styles.subtitle}>
-          Canalize sua energia para uma missão de cada vez.
-        </Text>
-      </View>
-
-      <GlassSurface style={styles.timerCard} intensity={48}>
-        <Text style={styles.phaseLabel}>
-          {isFocus ? 'CANALIZANDO FOCO' : 'RECARGA ARCANA'}
-        </Text>
-
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
         <View
           accessibilityRole="timer"
           accessibilityLabel={`Tempo restante ${formatRemainingTime(remainingSeconds)}`}
-          style={styles.timerFace}
         >
-          <Svg height={250} width={250} style={styles.timerSvg}>
-            <Circle
-              cx={125}
-              cy={125}
-              r={circleRadius}
-              fill="none"
-              stroke={colors.border}
-              strokeWidth={5}
-            />
-            <Circle
-              cx={125}
-              cy={125}
-              r={circleRadius}
-              fill="none"
-              stroke={colors.cyan}
-              strokeDasharray={`${circleCircumference} ${circleCircumference}`}
-              strokeDashoffset={circleCircumference * (1 - progress)}
-              strokeLinecap="round"
-              strokeWidth={5}
-            />
-          </Svg>
-          <Text style={styles.timerText}>
-            {formatRemainingTime(remainingSeconds)}
-          </Text>
+          <Ring
+            size={ringSize}
+            progress={progress}
+            color={isFocus ? colors.cyan : colors.gold}
+          >
+            <Text style={styles.timerText}>
+              {formatRemainingTime(remainingSeconds)}
+            </Text>
+            <Text style={styles.phaseLabel}>{isFocus ? 'Foco' : 'Pausa'}</Text>
+          </Ring>
         </View>
 
-        <Text style={styles.targetLabel}>
-          {target ? 'MISSÃO VINCULADA' : 'SESSÃO LIVRE'}
-        </Text>
+        <View
+          accessibilityLabel={`${cycleProgress} de 4 sessões de foco`}
+          style={styles.cycleDots}
+        >
+          {Array.from({ length: 4 }, (_, index) => (
+            <View
+              key={index}
+              style={[
+                styles.cycleDot,
+                index < cycleProgress && styles.completedCycleDot,
+              ]}
+            />
+          ))}
+        </View>
+
         {target ? (
           <Text numberOfLines={2} style={styles.targetTitle}>
             {target.title}
@@ -294,6 +280,20 @@ export function PomodoroScreen() {
         <View style={styles.controls}>
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel="Reiniciar intervalo"
+            disabled={isSettingsLoading}
+            onPress={resetTimer}
+            style={({ pressed }) => [
+              styles.sideButton,
+              isSettingsLoading && styles.disabledButton,
+              pressed && styles.pressed,
+            ]}
+          >
+            <RotateCcw color={colors.textMuted} size={22} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={actionLabel}
             disabled={isSettingsLoading}
             onPress={toggleTimer}
             style={({ pressed }) => [
@@ -303,167 +303,117 @@ export function PomodoroScreen() {
             ]}
           >
             {isRunning ? (
-              <Pause color={colors.background} size={17} />
+              <Pause color={colors.background} size={28} />
             ) : (
-              <Play color={colors.background} size={17} />
+              <Play color={colors.background} size={28} />
             )}
-            <Text style={styles.primaryButtonText}>{actionLabel}</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Reiniciar intervalo"
-            disabled={isSettingsLoading}
-            onPress={resetTimer}
+            accessibilityLabel="Ativar selo"
+            accessibilityHint="Tela de foco sem distrações. Não silencia notificações do aparelho."
+            disabled={!canSeal}
+            onPress={activateFocusMode}
             style={({ pressed }) => [
-              styles.resetButton,
-              isSettingsLoading && styles.disabledButton,
+              styles.sideButton,
+              !canSeal && styles.disabledButton,
               pressed && styles.pressed,
             ]}
           >
-            <RotateCcw color={colors.textMuted} size={18} />
+            <Shield color={colors.cyan} size={22} />
           </Pressable>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          disabled={
-            isSettingsLoading || !isRunning || phase !== 'focus'
-          }
-          onPress={activateFocusMode}
-          style={({ pressed }) => [
-            styles.focusModeButton,
-            (isSettingsLoading || !isRunning || phase !== 'focus') &&
-              styles.disabledButton,
-            pressed && styles.pressed,
-          ]}
-        >
-          <Shield color={colors.cyan} size={16} />
-          <Text style={styles.focusModeButtonText}>Ativar selo</Text>
-        </Pressable>
-        <Text style={styles.focusModeHint}>
-          O app não silencia alertas do sistema. Para isso, ative Não
-          Perturbe no aparelho.
-        </Text>
-      </GlassSurface>
 
-      <GlassSurface style={styles.settingsCard}>
-        <Text style={styles.settingsEyebrow}>PERSONALIZE SEU CICLO</Text>
-        <Text style={styles.settingsTitle}>Duração dos intervalos</Text>
-        <View style={styles.settingsRow}>
-          <View style={styles.settingField}>
-            <Text style={styles.settingLabel}>FOCO · MIN</Text>
-            <TextInput
-              accessibilityLabel="Duração do foco em minutos"
-              editable={!isSettingsLoading && !isSavingSettings}
-              keyboardType="number-pad"
-              maxLength={3}
-              onChangeText={(value) => {
-                setSettingsDraft((current) => ({
-                  focusMinutes: value.replace(/\D/g, ''),
-                  breakMinutes:
-                    current?.breakMinutes ?? String(settings.breakMinutes),
-                }));
-                setSettingsFormError(null);
-                setSettingsMessage(null);
-              }}
-              selectTextOnFocus
-              style={styles.settingInput}
-              value={focusMinutesInput}
-            />
-          </View>
-          <View style={styles.settingGap} />
-          <View style={styles.settingField}>
-            <Text style={styles.settingLabel}>PAUSA · MIN</Text>
-            <TextInput
-              accessibilityLabel="Duração da pausa em minutos"
-              editable={!isSettingsLoading && !isSavingSettings}
-              keyboardType="number-pad"
-              maxLength={2}
-              onChangeText={(value) => {
-                setSettingsDraft((current) => ({
-                  focusMinutes:
-                    current?.focusMinutes ?? String(settings.focusMinutes),
-                  breakMinutes: value.replace(/\D/g, ''),
-                }));
-                setSettingsFormError(null);
-                setSettingsMessage(null);
-              }}
-              selectTextOnFocus
-              style={styles.settingInput}
-              value={breakMinutesInput}
-            />
-          </View>
-        </View>
-        <Text style={styles.settingsHint}>
-          Foco: 1–180 min · Pausa: 1–60 min. Intervalos em andamento não
-          serão alterados.
-        </Text>
         <Pressable
           accessibilityRole="button"
-          disabled={isSettingsLoading || isSavingSettings}
-          onPress={() => void saveSettings()}
-          style={({ pressed }) => [
-            styles.saveSettingsButton,
-            (isSettingsLoading || isSavingSettings) &&
-              styles.disabledButton,
-            pressed && styles.pressed,
-          ]}
+          accessibilityState={{ expanded: isSettingsOpen }}
+          onPress={() => setIsSettingsOpen((open) => !open)}
+          style={styles.settingsToggle}
         >
-          <Text style={styles.saveSettingsButtonText}>
-            {isSavingSettings ? 'Salvando...' : 'Salvar tempos'}
+          <Text style={styles.settingsToggleText}>
+            {settings.focusMinutes} min de foco, {settings.breakMinutes} de pausa
           </Text>
         </Pressable>
-        {settingsFormError ? (
-          <Text accessibilityLiveRegion="polite" style={styles.settingsError}>
-            {settingsFormError}
-          </Text>
-        ) : settingsMessage ? (
-          <Text
-            accessibilityLiveRegion="polite"
-            style={styles.settingsSuccess}
-          >
-            {settingsMessage}
-          </Text>
+
+        {isSettingsOpen ? (
+          <View style={styles.settings}>
+            <View style={styles.settingsRow}>
+              <View style={styles.settingField}>
+                <Text style={styles.settingLabel}>Foco (1 a 180)</Text>
+                <TextInput
+                  accessibilityLabel="Duração do foco em minutos"
+                  editable={!isSettingsLoading && !isSavingSettings}
+                  keyboardType="number-pad"
+                  maxLength={3}
+                  onChangeText={(value) => {
+                    setSettingsDraft((current) => ({
+                      focusMinutes: value.replace(/\D/g, ''),
+                      breakMinutes:
+                        current?.breakMinutes ?? String(settings.breakMinutes),
+                    }));
+                    setSettingsFormError(null);
+                    setSettingsMessage(null);
+                  }}
+                  selectTextOnFocus
+                  style={styles.settingInput}
+                  value={focusMinutesInput}
+                />
+              </View>
+              <View style={styles.settingField}>
+                <Text style={styles.settingLabel}>Pausa (1 a 60)</Text>
+                <TextInput
+                  accessibilityLabel="Duração da pausa em minutos"
+                  editable={!isSettingsLoading && !isSavingSettings}
+                  keyboardType="number-pad"
+                  maxLength={2}
+                  onChangeText={(value) => {
+                    setSettingsDraft((current) => ({
+                      focusMinutes:
+                        current?.focusMinutes ?? String(settings.focusMinutes),
+                      breakMinutes: value.replace(/\D/g, ''),
+                    }));
+                    setSettingsFormError(null);
+                    setSettingsMessage(null);
+                  }}
+                  selectTextOnFocus
+                  style={styles.settingInput}
+                  value={breakMinutesInput}
+                />
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                disabled={isSettingsLoading || isSavingSettings}
+                onPress={() => void saveSettings()}
+                style={styles.saveSettingsButton}
+              >
+                <Text style={styles.saveSettingsButtonText}>
+                  {isSavingSettings ? 'Salvando...' : 'Salvar'}
+                </Text>
+              </Pressable>
+            </View>
+            {settingsFormError ? (
+              <Text accessibilityLiveRegion="polite" style={styles.settingsError}>
+                {settingsFormError}
+              </Text>
+            ) : settingsMessage ? (
+              <Text
+                accessibilityLiveRegion="polite"
+                style={styles.settingsSuccess}
+              >
+                {settingsMessage}
+              </Text>
+            ) : null}
+          </View>
         ) : null}
+
         {settingsError ? (
-          <View style={styles.settingsLoadError}>
+          <View style={styles.settings}>
             <Text style={styles.settingsError}>{settingsError}</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={reloadSettings}
-              style={({ pressed }) => [
-                styles.retryButton,
-                pressed && styles.pressed,
-              ]}
-            >
+            <Pressable accessibilityRole="button" onPress={reloadSettings}>
               <Text style={styles.retryText}>Tentar novamente</Text>
             </Pressable>
           </View>
         ) : null}
-      </GlassSurface>
-
-      <GlassSurface style={styles.cycleCard}>
-        <Text style={styles.cycleEyebrow}>
-          CICLO DE FOCO · {settings.focusMinutes} MIN
-        </Text>
-        <View style={styles.cycleDots}>
-          {Array.from({ length: 4 }, (_, index) => (
-            <View
-              key={index}
-              style={[
-                styles.cycleDot,
-                index < cycleProgress && styles.completedCycleDot,
-              ]}
-            />
-          ))}
-          <Text style={styles.cycleEyebrow}>
-            {cycleProgress}/4 SESSÕES
-          </Text>
-        </View>
-      </GlassSurface>
-      <Text style={styles.tip}>
-        Dica: toque no ícone de foco de um compromisso para iniciar uma sessão
-        vinculada a ele.
-      </Text>
       </ScrollView>
     </View>
   );
