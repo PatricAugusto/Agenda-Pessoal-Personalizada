@@ -82,7 +82,7 @@ export function PagerScreen() {
 
   return (
     <PagerContext.Provider value={pager}>
-      <ScreenCanvas>
+      <ScreenCanvas dimmed={appPages[activeIndex].id !== 'home'}>
         <SafeAreaView edges={['top', 'bottom']} style={styles.container}>
           <PagerIndicator
             activePage={appPages[activeIndex].id}

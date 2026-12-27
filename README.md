@@ -1,8 +1,8 @@
 # Arka
 
-Identidade cyber brutalista: preto, verde-limão, cantos retos, grade técnica e tipografia monoespaçada e condensada.
+Identidade cyber brutalista: roxo noturno, lilás, cantos retos, grade técnica e tipografia monoespaçada e condensada.
 
-Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. O verde-limão marca o que está ativo; o vermelho aparece só em erros e ações destrutivas.
+Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. O lilás marca o que está ativo; o vermelho aparece só em erros e ações destrutivas.
 
 ## Navegação
 
@@ -14,7 +14,7 @@ Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. O 
 
 - Cada tela destaca um elemento: o mapa do dia no Início, a grade do calendário, o timer e os medidores em blocos das tarefas e da execução.
 - Os títulos usam Big Shoulders Display e o restante IBM Plex Mono.
-- Toque em um compromisso para focar ou apagar.
+- Toque em um compromisso para focar, editar ou apagar.
 - As durações do Pomodoro, as rotinas diárias e os detalhes dos Insights ficam recolhidos até você tocar neles.
 
 ## Tela inicial e revisão
@@ -27,7 +27,7 @@ Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. O 
 - A tela **Insights** interpreta os compromissos revisados nos últimos 30 dias, com uma recomendação prática, comparação entre tempo planejado e executado e ritmo de execução por dia da semana.
 - O dashboard do To-do complementa os insights com taxa de conclusão, dias ativos e tarefas recorrentes no mesmo período.
 - Dias e compromissos sem revisão não são tratados como decisões concluídas; o app pede mais histórico antes de sugerir tendências.
-- O fundo compartilhado é uma grade técnica discreta.
+- O fundo compartilhado é a ilustração do Gengar sob uma grade técnica discreta, mais visível na tela inicial.
 
 ## Calendário
 

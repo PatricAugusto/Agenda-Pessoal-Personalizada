@@ -1,16 +1,31 @@
 import type { PropsWithChildren } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg';
 import { colors } from '../../theme/colors';
 
 const cell = 32;
 
-/** Fundo preto com a grade técnica que acompanha todas as telas. */
-export function ScreenCanvas({ children }: PropsWithChildren) {
+const backgroundImage = require('../../../assets/gengar-background.png');
+
+/**
+ * Fundo com o Gengar e a grade técnica que acompanha todas as telas.
+ * `dimmed` escurece mais a imagem onde há muito texto.
+ */
+export function ScreenCanvas({
+  children,
+  dimmed = true,
+}: PropsWithChildren<{ dimmed?: boolean }>) {
   return (
     <View style={styles.canvas}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Svg width="100%" height="100%">
+        <Image
+          accessibilityIgnoresInvertColors
+          resizeMode="cover"
+          source={backgroundImage}
+          style={styles.image}
+        />
+        <View style={[styles.veil, dimmed && styles.veilDimmed]} />
+        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
           <Defs>
             <Pattern
               id="grid"
@@ -38,5 +53,17 @@ const styles = StyleSheet.create({
   canvas: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+  },
+  veil: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: colors.background,
+    opacity: 0.35,
+  },
+  veilDimmed: {
+    opacity: 0.78,
   },
 });
