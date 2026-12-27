@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
 import { CalendarScreen } from '../CalendarScreen';
@@ -32,6 +32,9 @@ const toggleTodo = jest.fn().mockResolvedValue(undefined);
 const removeTodo = jest.fn().mockResolvedValue(undefined);
 const setSelectedDate = jest.fn();
 const reloadTodos = jest.fn();
+const renameTodo = jest.fn().mockResolvedValue(undefined);
+const removeTodoTemplate = jest.fn().mockResolvedValue(undefined);
+const updateAppointment = jest.fn().mockResolvedValue(undefined);
 const addTodoTemplate = jest.fn().mockResolvedValue(undefined);
 const updateTodoTemplate = jest.fn().mockResolvedValue(undefined);
 const setTodoTemplateActive = jest.fn().mockResolvedValue(undefined);
@@ -73,6 +76,8 @@ beforeEach(() => {
     addTodoTemplate,
     toggleTodo,
     removeTodo,
+    renameTodo,
+    removeTodoTemplate,
     updateTodoTemplate,
     setTodoTemplateActive,
     reloadTodos,
@@ -82,6 +87,7 @@ beforeEach(() => {
     isLoading: false,
     loadError: null,
     addAppointment,
+    updateAppointment,
     deleteAppointment,
     updateAppointmentOutcome,
     productivitySettings: { maxDailyMinutes: 360, maxMeetings: 3 },
@@ -125,6 +131,8 @@ describe('TodoScreen', () => {
       addTodoTemplate,
       toggleTodo,
       removeTodo,
+      renameTodo,
+      removeTodoTemplate,
       updateTodoTemplate,
       setTodoTemplateActive,
       reloadTodos,
@@ -151,6 +159,15 @@ describe('TodoScreen', () => {
       screen.getByRole('button', { name: 'Pausar rotina Estudar inglês' }),
     );
     expect(setTodoTemplateActive).toHaveBeenCalledWith('template-1', false);
+
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Excluir rotina Estudar inglês' }),
+    );
+    expect(removeTodoTemplate).not.toHaveBeenCalled();
+    await act(async () => alertSpy.mock.calls[0][2]?.[1].onPress?.());
+    expect(removeTodoTemplate).toHaveBeenCalledWith('template-1');
+    alertSpy.mockRestore();
   });
 
   it('creates a reusable daily routine from its dedicated field', async () => {
@@ -191,6 +208,8 @@ describe('TodoScreen', () => {
       addTodoTemplate,
       toggleTodo,
       removeTodo,
+      renameTodo,
+      removeTodoTemplate,
       updateTodoTemplate,
       setTodoTemplateActive,
       reloadTodos,
@@ -202,6 +221,17 @@ describe('TodoScreen', () => {
         name: 'Marcar Revisar anotações como concluída',
       }),
     );
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Editar tarefa Revisar anotações' }),
+    );
+    await fireEvent.changeText(
+      screen.getByLabelText('Nome da tarefa'),
+      'Revisar resumo',
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Salvar alteração da tarefa' }),
+    );
+    expect(renameTodo).toHaveBeenCalledWith('todo-1', 'Revisar resumo');
     await fireEvent.press(
       screen.getByRole('button', { name: 'Excluir tarefa Revisar anotações' }),
     );
@@ -278,6 +308,8 @@ describe('InsightsScreen', () => {
       addTodoTemplate,
       toggleTodo,
       removeTodo,
+      renameTodo,
+      removeTodoTemplate,
       updateTodoTemplate,
       setTodoTemplateActive,
       reloadTodos,
@@ -298,6 +330,7 @@ describe('InsightsScreen', () => {
       isLoading: false,
       loadError: null,
       addAppointment,
+      updateAppointment,
       deleteAppointment,
       updateAppointmentOutcome,
       productivitySettings: { maxDailyMinutes: 360, maxMeetings: 3 },

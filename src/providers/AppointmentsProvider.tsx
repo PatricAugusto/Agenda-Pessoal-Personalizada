@@ -13,6 +13,7 @@ import {
   getProductivitySettings,
   insertAppointment,
   saveProductivitySettings,
+  updateAppointment as persistAppointmentUpdate,
   updateAppointmentOutcome as persistAppointmentOutcome,
   type Appointment,
   type AppointmentOutcome,
@@ -25,6 +26,10 @@ interface AppointmentsContextValue {
   isLoading: boolean;
   loadError: string | null;
   addAppointment: (input: NewAppointment) => Promise<void>;
+  updateAppointment: (
+    appointmentId: string,
+    input: NewAppointment,
+  ) => Promise<void>;
   deleteAppointment: (appointmentId: string) => Promise<void>;
   updateAppointmentOutcome: (
     appointmentId: string,
@@ -93,6 +98,14 @@ export function AppointmentsProvider({ children }: PropsWithChildren) {
     [db, isLoading],
   );
 
+  const editAppointment = useCallback(
+    async (appointmentId: string, input: NewAppointment) => {
+      await persistAppointmentUpdate(db, appointmentId, input);
+      setAppointments(await getAppointments(db));
+    },
+    [db],
+  );
+
   const removeAppointment = useCallback(
     async (appointmentId: string) => {
       await deleteAppointment(db, appointmentId);
@@ -142,6 +155,7 @@ export function AppointmentsProvider({ children }: PropsWithChildren) {
         isLoading,
         loadError,
         addAppointment,
+        updateAppointment: editAppointment,
         deleteAppointment: removeAppointment,
         updateAppointmentOutcome: saveAppointmentOutcome,
         productivitySettings,

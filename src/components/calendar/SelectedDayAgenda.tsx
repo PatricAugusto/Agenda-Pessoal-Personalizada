@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Timer, Trash2 } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { Pencil, Timer, Trash2 } from 'lucide-react-native';
 import { Alert, Platform, Pressable, Text, View } from 'react-native';
 import type { Appointment } from '../../lib/appointments';
 import { useAppointments } from '../../providers/AppointmentsProvider';
@@ -143,6 +144,20 @@ export function SelectedDayAgenda({
                   >
                     <Timer color={colors.accentInk} size={16} />
                     <Text style={styles.focusText}>Focar</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Editar ${appointment.title}`}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/new-appointment',
+                        params: { id: appointment.id },
+                      })
+                    }
+                    style={styles.action}
+                  >
+                    <Pencil color={colors.text} size={16} />
+                    <Text style={styles.editText}>Editar</Text>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"

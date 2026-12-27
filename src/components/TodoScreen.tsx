@@ -9,7 +9,15 @@ import {
   Play,
   Trash2,
 } from 'lucide-react-native';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import {
+  Alert,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { formatDateKey, parseDateKey } from '../lib/appointments';
 import { useTodos } from '../providers/TodosProvider';
 import { styles } from '../styles/todo.styles';
@@ -58,11 +66,17 @@ export function TodoScreen() {
     addTodoTemplate,
     toggleTodo,
     removeTodo,
+    renameTodo,
+    removeTodoTemplate,
     setTodoTemplateActive,
     updateTodoTemplate,
     reloadTodos,
   } = useTodos();
   const [titleInput, setTitleInput] = useState('');
+  const [todoDraft, setTodoDraft] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
   const [templateInput, setTemplateInput] = useState('');
   const [templateDraft, setTemplateDraft] = useState<{
     id: string;
@@ -77,18 +91,29 @@ export function TodoScreen() {
   const completedCount = todos.filter((todo) => todo.isCompleted).length;
   const progress = todos.length === 0 ? 0 : completedCount / todos.length;
 
-  async function handleAddTodo() {
+  // O rascunho só vale enquanto a tarefa editada está na lista exibida.
+  const editingTodo = todos.some((todo) => todo.id === todoDraft?.id)
+    ? todoDraft
+    : null;
+  const todoInput = editingTodo?.title ?? titleInput;
+
+  async function handleSaveTodo() {
     setActionError(null);
     setIsSaving(true);
     try {
-      await addTodo(titleInput);
-      setTitleInput('');
+      if (editingTodo) {
+        await renameTodo(editingTodo.id, editingTodo.title);
+        setTodoDraft(null);
+      } else {
+        await addTodo(titleInput);
+        setTitleInput('');
+      }
     } catch (error) {
-      console.error('Não foi possível adicionar a tarefa.', error);
+      console.error('Não foi possível salvar a tarefa.', error);
       setActionError(
         error instanceof Error
           ? error.message
-          : 'Não foi possível adicionar a tarefa. Tente novamente.',
+          : 'Não foi possível salvar a tarefa. Tente novamente.',
       );
     } finally {
       setIsSaving(false);
@@ -161,8 +186,45 @@ export function TodoScreen() {
     }
   }
 
+  async function handleRemoveTemplate(templateId: string) {
+    setTemplateError(null);
+    setIsSaving(true);
+    try {
+      await removeTodoTemplate(templateId);
+      if (templateDraft?.id === templateId) {
+        setTemplateDraft(null);
+      }
+    } catch (error) {
+      console.error('Não foi possível excluir a rotina diária.', error);
+      setTemplateError('Não foi possível excluir a rotina. Tente novamente.');
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  function confirmTemplateRemoval(templateId: string, title: string) {
+    const warning =
+      'As tarefas pendentes de hoje em diante serão removidas. O histórico é mantido.';
+
+    if (Platform.OS === 'web') {
+      if (globalThis.confirm(`Excluir a rotina "${title}"? ${warning}`)) {
+        void handleRemoveTemplate(templateId);
+      }
+      return;
+    }
+
+    Alert.alert('Excluir rotina', `Deseja excluir "${title}"? ${warning}`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Excluir',
+        style: 'destructive',
+        onPress: () => void handleRemoveTemplate(templateId),
+      },
+    ]);
+  }
+
   const dateText = getDateLabel(selectedDate, todayKey);
-  const addDisabled = isSaving || isLoading || !titleInput.trim();
+  const addDisabled = isSaving || isLoading || !todoInput.trim();
   const routineDisabled =
     isSaving || isLoading || !(templateDraft?.title ?? templateInput).trim();
 
@@ -223,33 +285,55 @@ export function TodoScreen() {
 
         <View style={styles.inputRow}>
           <TextInput
-            accessibilityLabel="Nova tarefa"
+            accessibilityLabel={editingTodo ? 'Nome da tarefa' : 'Nova tarefa'}
             autoCapitalize="sentences"
             autoCorrect
             editable={!isSaving && !isLoading}
             maxLength={maximumTodoTitleLength}
             onChangeText={(value) => {
-              setTitleInput(value);
+              if (editingTodo) {
+                setTodoDraft({ ...editingTodo, title: value });
+              } else {
+                setTitleInput(value);
+              }
               setActionError(null);
             }}
-            onSubmitEditing={() => void handleAddTodo()}
+            onSubmitEditing={() => void handleSaveTodo()}
             placeholder="Nova tarefa"
             placeholderTextColor={colors.textMuted}
             returnKeyType="done"
             style={styles.input}
-            value={titleInput}
+            value={todoInput}
           />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Adicionar tarefa"
+            accessibilityLabel={
+              editingTodo ? 'Salvar alteração da tarefa' : 'Adicionar tarefa'
+            }
             accessibilityState={{ disabled: addDisabled }}
             disabled={addDisabled}
-            onPress={() => void handleAddTodo()}
+            onPress={() => void handleSaveTodo()}
             style={[styles.addButton, addDisabled && styles.disabledButton]}
           >
-            <Plus color={colors.accentInk} size={22} />
+            {editingTodo ? (
+              <Check color={colors.accentInk} size={22} />
+            ) : (
+              <Plus color={colors.accentInk} size={22} />
+            )}
           </Pressable>
         </View>
+        {editingTodo ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setTodoDraft(null);
+              setActionError(null);
+            }}
+            style={styles.cancelEditButton}
+          >
+            <Text style={styles.cancelEditText}>Cancelar edição</Text>
+          </Pressable>
+        ) : null}
         {actionError ? (
           <Text accessibilityLiveRegion="polite" style={styles.errorText}>
             {actionError}
@@ -297,6 +381,21 @@ export function TodoScreen() {
               >
                 {todo.title}
               </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Editar tarefa ${todo.title}`}
+                disabled={isSaving}
+                onPress={() => {
+                  setTodoDraft({ id: todo.id, title: todo.title });
+                  setActionError(null);
+                }}
+                style={({ pressed }) => [
+                  styles.rowAction,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Pencil color={colors.textMuted} size={16} />
+              </Pressable>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Excluir tarefa ${todo.title}`}
@@ -421,6 +520,20 @@ export function TodoScreen() {
                       ) : (
                         <Play color={colors.accent} size={15} />
                       )}
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Excluir rotina ${template.title}`}
+                      disabled={isSaving}
+                      onPress={() =>
+                        confirmTemplateRemoval(template.id, template.title)
+                      }
+                      style={({ pressed }) => [
+                        styles.rowAction,
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Trash2 color={colors.dimmed} size={16} />
                     </Pressable>
                   </View>
                 </View>

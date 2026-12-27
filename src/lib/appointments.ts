@@ -28,7 +28,7 @@ export interface ProductivitySettings {
   maxMeetings: number;
 }
 
-const databaseVersion = 6;
+const databaseVersion = 7;
 
 export function formatDateKey(date: Date) {
   const year = date.getFullYear();
@@ -159,6 +159,17 @@ export async function initializeDatabase(db: SQLiteDatabase) {
     currentVersion = 6;
   }
 
+  if (currentVersion === 6) {
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS todo_template_skips (
+        template_id TEXT NOT NULL,
+        date TEXT NOT NULL,
+        PRIMARY KEY (template_id, date)
+      );
+    `);
+    currentVersion = 7;
+  }
+
   await db.execAsync(`PRAGMA user_version = ${currentVersion}`);
 }
 
@@ -204,6 +215,35 @@ export async function insertAppointment(
   );
 
   return appointment;
+}
+
+// Mudar data ou horário invalida o registro de execução do compromisso.
+export async function updateAppointment(
+  db: SQLiteDatabase,
+  appointmentId: string,
+  input: NewAppointment,
+) {
+  const keepOutcome = 'date = ? AND time = ? AND (end_time IS NULL OR end_time = ?)';
+  const schedule = [input.date, input.time, input.endTime];
+  const result = await db.runAsync(
+    `UPDATE appointments
+     SET outcome_status = CASE WHEN ${keepOutcome} THEN outcome_status ELSE NULL END,
+         executed_minutes = CASE WHEN ${keepOutcome} THEN executed_minutes ELSE NULL END,
+         title = ?, date = ?, time = ?, end_time = ?, notes = ?, is_meeting = ?
+     WHERE id = ?`,
+    ...schedule,
+    ...schedule,
+    input.title,
+    input.date,
+    input.time,
+    input.endTime,
+    input.notes,
+    input.isMeeting ? 1 : 0,
+    appointmentId,
+  );
+  if (result.changes === 0) {
+    throw new Error('O compromisso não foi encontrado.');
+  }
 }
 
 export async function updateAppointmentOutcome(

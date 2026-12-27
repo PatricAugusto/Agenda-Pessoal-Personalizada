@@ -136,6 +136,36 @@ export async function updateTodoTemplate(
   );
 }
 
+// Mantém no histórico os dias anteriores e o que já foi concluído.
+export async function deleteTodoTemplate(
+  db: SQLiteDatabase,
+  templateId: string,
+  today: string,
+) {
+  if (!parseDateKey(today)) {
+    throw new Error('A data informada para a tarefa é inválida.');
+  }
+
+  const result = await db.runAsync(
+    'DELETE FROM todo_templates WHERE id = ?',
+    templateId,
+  );
+  if (result.changes === 0) {
+    throw new Error('A rotina diária não foi encontrada.');
+  }
+
+  await db.runAsync(
+    `DELETE FROM todos
+     WHERE template_id = ? AND date >= ? AND is_completed = 0`,
+    templateId,
+    today,
+  );
+  await db.runAsync(
+    'DELETE FROM todo_template_skips WHERE template_id = ?',
+    templateId,
+  );
+}
+
 export async function setTodoTemplateActive(
   db: SQLiteDatabase,
   templateId: string,
@@ -202,7 +232,9 @@ export async function ensureTodoTemplatesForDate(
   const templates = await db.getAllAsync<TodoTemplateRow>(
     `SELECT id, title, is_active AS isActive, created_at AS createdAt
      FROM todo_templates
-     WHERE is_active = 1`,
+     WHERE is_active = 1
+       AND id NOT IN (SELECT template_id FROM todo_template_skips WHERE date = ?)`,
+    date,
   );
   for (const row of templates) {
     await createTodoFromTemplate(
@@ -260,7 +292,29 @@ export async function updateTodoCompletion(
   }
 }
 
+export async function updateTodoTitle(
+  db: SQLiteDatabase,
+  todoId: string,
+  title: string,
+) {
+  const result = await db.runAsync(
+    'UPDATE todos SET title = ? WHERE id = ?',
+    normalizeTitle(title),
+    todoId,
+  );
+  if (result.changes === 0) {
+    throw new Error('A tarefa não foi encontrada.');
+  }
+}
+
 export async function deleteTodo(db: SQLiteDatabase, todoId: string) {
+  // Lembra o dia excluído para a rotina não recriar a tarefa.
+  await db.runAsync(
+    `INSERT OR IGNORE INTO todo_template_skips (template_id, date)
+     SELECT template_id, date FROM todos
+     WHERE id = ? AND template_id IS NOT NULL`,
+    todoId,
+  );
   const result = await db.runAsync('DELETE FROM todos WHERE id = ?', todoId);
   if (result.changes === 0) {
     throw new Error('A tarefa não foi encontrada.');

@@ -19,7 +19,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BlockButton } from '../components/ui/BlockButton';
 import { Panel } from '../components/ui/Panel';
 import { ScreenCanvas } from '../components/ui/ScreenCanvas';
-import { formatDateKey, parseDateKey } from '../lib/appointments';
+import {
+  formatDateKey,
+  parseDateKey,
+  type Appointment,
+} from '../lib/appointments';
 import { useAppointments } from '../providers/AppointmentsProvider';
 import { styles } from '../styles/newAppointment.styles';
 import { colors } from '../theme/colors';
@@ -57,23 +61,66 @@ function parseTimeInput(value: string) {
   return match ? value : null;
 }
 
+function timeFromKey(value: string | null | undefined, fallbackHour: number) {
+  const time = new Date();
+  const [hours, minutes] = value
+    ? value.split(':').map(Number)
+    : [fallbackHour, 0];
+  time.setHours(hours, minutes, 0, 0);
+  return time;
+}
+
+// A mesma rota cria (?date=) e edita (?id=) compromissos.
 export default function NewAppointmentScreen() {
-  const { date: routeDate } = useLocalSearchParams<{ date?: string }>();
+  const { date: routeDate, id } = useLocalSearchParams<{
+    date?: string;
+    id?: string;
+  }>();
+  const { appointments, isLoading } = useAppointments();
+  const appointment = appointments.find((item) => item.id === id);
+
+  // O formulário só lê os valores iniciais uma vez, então espera o carregamento.
+  if (id && !appointment) {
+    return (
+      <ScreenCanvas>
+        <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
+          <View style={styles.content}>
+            <Text style={styles.screenTitle}>
+              {isLoading ? 'Carregando...' : 'Compromisso não encontrado'}
+            </Text>
+            <BlockButton
+              label="Voltar"
+              onPress={() => router.back()}
+              style={styles.saveButton}
+            />
+          </View>
+        </SafeAreaView>
+      </ScreenCanvas>
+    );
+  }
+
+  return <AppointmentForm appointment={appointment} routeDate={routeDate} />;
+}
+
+function AppointmentForm({
+  appointment,
+  routeDate,
+}: {
+  appointment?: Appointment;
+  routeDate?: string;
+}) {
+  const dateKey = appointment?.date ?? routeDate;
   const initialDate =
-    typeof routeDate === 'string' ? parseDateKey(routeDate) : null;
+    typeof dateKey === 'string' ? parseDateKey(dateKey) : null;
   const [selectedDate, setSelectedDate] = useState(() =>
     atMidnight(initialDate ?? new Date()),
   );
-  const [selectedStartTime, setSelectedStartTime] = useState(() => {
-    const time = new Date();
-    time.setHours(9, 0, 0, 0);
-    return time;
-  });
-  const [selectedEndTime, setSelectedEndTime] = useState(() => {
-    const time = new Date();
-    time.setHours(10, 0, 0, 0);
-    return time;
-  });
+  const [selectedStartTime, setSelectedStartTime] = useState(() =>
+    timeFromKey(appointment?.time, 9),
+  );
+  const [selectedEndTime, setSelectedEndTime] = useState(() =>
+    timeFromKey(appointment?.endTime, selectedStartTime.getHours() + 1),
+  );
   const [dateInput, setDateInput] = useState(() =>
     dateInputValue(atMidnight(initialDate ?? new Date())),
   );
@@ -83,13 +130,13 @@ export default function NewAppointmentScreen() {
   const [endTimeInput, setEndTimeInput] = useState(() =>
     timeInputValue(selectedEndTime),
   );
-  const [title, setTitle] = useState('');
-  const [notes, setNotes] = useState('');
-  const [isMeeting, setIsMeeting] = useState(false);
+  const [title, setTitle] = useState(appointment?.title ?? '');
+  const [notes, setNotes] = useState(appointment?.notes ?? '');
+  const [isMeeting, setIsMeeting] = useState(appointment?.isMeeting ?? false);
   const [pickerMode, setPickerMode] = useState<PickerMode | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  const { addAppointment, isLoading } = useAppointments();
+  const { addAppointment, updateAppointment, isLoading } = useAppointments();
 
   function updateDate(value: Date) {
     const nextDate = atMidnight(value);
@@ -189,14 +236,19 @@ export default function NewAppointmentScreen() {
     setIsSaving(true);
     setFormError(null);
     try {
-      await addAppointment({
+      const input = {
         title: cleanTitle,
         date: formatDateKey(appointmentDate),
         time: appointmentTime,
         endTime: appointmentEndTime,
         notes: notes.trim() || null,
         isMeeting,
-      });
+      };
+      if (appointment) {
+        await updateAppointment(appointment.id, input);
+      } else {
+        await addAppointment(input);
+      }
       router.back();
     } catch (error) {
       console.error('Não foi possível salvar o compromisso.', error);
@@ -226,7 +278,9 @@ export default function NewAppointmentScreen() {
               <ChevronLeft color={colors.text} size={20} />
             </Pressable>
             <View style={styles.headerTitle}>
-              <Text style={styles.screenTitle}>Novo compromisso</Text>
+              <Text style={styles.screenTitle}>
+                {appointment ? 'Editar compromisso' : 'Novo compromisso'}
+              </Text>
             </View>
           </View>
 
@@ -443,7 +497,15 @@ export default function NewAppointmentScreen() {
           ) : null}
 
           <BlockButton
-            label={isLoading ? 'Carregando agenda...' : isSaving ? 'Salvando...' : 'Salvar compromisso'}
+            label={
+              isLoading
+                ? 'Carregando agenda...'
+                : isSaving
+                  ? 'Salvando...'
+                  : appointment
+                    ? 'Salvar alterações'
+                    : 'Salvar compromisso'
+            }
             disabled={isLoading || isSaving}
             onPress={() => void handleSave()}
             style={styles.saveButton}

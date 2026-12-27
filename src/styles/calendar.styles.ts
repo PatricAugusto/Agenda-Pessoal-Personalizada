@@ -245,6 +245,7 @@ export const styles = StyleSheet.create({
   },
   appointmentActions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
     paddingVertical: 10,
     paddingLeft: 68,
@@ -264,6 +265,12 @@ export const styles = StyleSheet.create({
   },
   focusText: {
     color: colors.accentInk,
+    fontFamily: fonts.monoBold,
+    fontSize: 12,
+    textTransform: 'uppercase',
+  },
+  editText: {
+    color: colors.text,
     fontFamily: fonts.monoBold,
     fontSize: 12,
     textTransform: 'uppercase',

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { useAppointments } from '../../../providers/AppointmentsProvider';
 import { usePager } from '../../../providers/PagerProvider';
 import { usePomodoro } from '../../../providers/PomodoroProvider';
@@ -29,6 +30,7 @@ beforeEach(() => {
     isLoading: false,
     loadError: null,
     addAppointment: jest.fn(),
+    updateAppointment: jest.fn(),
     deleteAppointment: jest.fn(),
     updateAppointmentOutcome: jest.fn(),
     productivitySettings: { maxDailyMinutes: 360, maxMeetings: 3 },
@@ -147,6 +149,14 @@ describe('SelectedDayAgenda', () => {
     await fireEvent.press(
       screen.getByRole('button', { name: 'Revisão de planejamento, 09:30' }),
     );
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Editar Revisão de planejamento' }),
+    );
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/new-appointment',
+      params: { id: appointment.id },
+    });
 
     await fireEvent.press(
       screen.getByRole('button', {

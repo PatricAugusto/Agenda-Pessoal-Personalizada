@@ -2,6 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import {
   createTodoFromTemplate,
   deleteTodo,
+  deleteTodoTemplate,
   ensureTodoTemplatesForDate,
   getTodoHistory,
   getTodosForDate,
@@ -35,7 +36,7 @@ describe('daily todo persistence', () => {
       expect.stringContaining('CREATE TABLE IF NOT EXISTS todos'),
     );
     expect(db.execAsync).toHaveBeenCalledWith(
-      expect.stringContaining('PRAGMA user_version = 6'),
+      expect.stringContaining('PRAGMA user_version = 7'),
     );
   });
 
@@ -51,7 +52,7 @@ describe('daily todo persistence', () => {
       expect.stringContaining('CREATE TABLE IF NOT EXISTS todo_templates'),
     );
     expect(db.execAsync).toHaveBeenCalledWith(
-      expect.stringContaining('PRAGMA user_version = 6'),
+      expect.stringContaining('PRAGMA user_version = 7'),
     );
   });
 
@@ -240,7 +241,7 @@ describe('daily todo persistence', () => {
       'todo-1',
     );
     expect(db.runAsync).toHaveBeenNthCalledWith(
-      2,
+      3,
       'DELETE FROM todos WHERE id = ?',
       'todo-1',
     );
@@ -258,6 +259,24 @@ describe('daily todo persistence', () => {
     );
     await expect(deleteTodo(db, 'missing')).rejects.toThrow(
       'A tarefa não foi encontrada.',
+    );
+  });
+});
+
+describe('deleting a daily routine', () => {
+  it('removes the routine and only its pending tasks from today on', async () => {
+    const db = makeDatabase();
+
+    await deleteTodoTemplate(db, 'template-1', '2026-12-27');
+
+    expect(db.runAsync).toHaveBeenCalledWith(
+      'DELETE FROM todo_templates WHERE id = ?',
+      'template-1',
+    );
+    expect(db.runAsync).toHaveBeenCalledWith(
+      expect.stringContaining('date >= ? AND is_completed = 0'),
+      'template-1',
+      '2026-12-27',
     );
   });
 });

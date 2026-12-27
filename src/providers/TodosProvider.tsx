@@ -13,6 +13,8 @@ import { formatDateKey } from '../lib/appointments';
 import {
   ensureTodoTemplatesForDate,
   deleteTodo as persistTodoDeletion,
+  deleteTodoTemplate as persistTodoTemplateDeletion,
+  updateTodoTitle,
   getTodosForDate,
   getTodoTemplates,
   insertTodo,
@@ -42,6 +44,8 @@ interface TodosContextValue {
     templateId: string,
     isActive: boolean,
   ) => Promise<void>;
+  removeTodoTemplate: (templateId: string) => Promise<void>;
+  renameTodo: (todoId: string, title: string) => Promise<void>;
   toggleTodo: (todoId: string, isCompleted: boolean) => Promise<void>;
   removeTodo: (todoId: string) => Promise<void>;
   reloadTodos: () => void;
@@ -278,6 +282,34 @@ export function TodosProvider({ children }: PropsWithChildren) {
     [db, reloadTodos],
   );
 
+  const removeTemplate = useCallback(
+    async (templateId: string) => {
+      await persistTodoTemplateDeletion(
+        db,
+        templateId,
+        formatDateKey(new Date()),
+      );
+      setTemplates((current) =>
+        current.filter((template) => template.id !== templateId),
+      );
+      reloadTodos();
+    },
+    [db, reloadTodos],
+  );
+
+  const renameTodo = useCallback(
+    async (todoId: string, title: string) => {
+      await updateTodoTitle(db, todoId, title);
+      const rename = (current: Todo[]) =>
+        current.map((todo) =>
+          todo.id === todoId ? { ...todo, title: title.trim() } : todo,
+        );
+      setTodos(rename);
+      setHistoryTodos(rename);
+    },
+    [db],
+  );
+
   const toggleTodo = useCallback(
     async (todoId: string, isCompleted: boolean) => {
       const date = selectedDateRef.current;
@@ -330,6 +362,8 @@ export function TodosProvider({ children }: PropsWithChildren) {
         addTodoTemplate,
         updateTodoTemplate: updateTemplate,
         setTodoTemplateActive: setTemplateActive,
+        removeTodoTemplate: removeTemplate,
+        renameTodo,
         toggleTodo,
         removeTodo,
         reloadTodos,
