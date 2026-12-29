@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { useSQLiteContext } from 'expo-sqlite';
 import {
+  clearAppointmentOutcome,
   deleteAppointment,
   getAppointments,
   getProductivitySettings,
@@ -36,6 +37,7 @@ interface AppointmentsContextValue {
     status: AppointmentOutcome,
     executedMinutes: number,
   ) => Promise<void>;
+  reopenAppointment: (appointmentId: string) => Promise<void>;
   productivitySettings: ProductivitySettings | null;
   updateProductivitySettings: (settings: ProductivitySettings) => Promise<void>;
   reloadAppointments: () => void;
@@ -134,6 +136,20 @@ export function AppointmentsProvider({ children }: PropsWithChildren) {
     [db],
   );
 
+  const reopenAppointment = useCallback(
+    async (appointmentId: string) => {
+      await clearAppointmentOutcome(db, appointmentId);
+      setAppointments((current) =>
+        current.map((appointment) =>
+          appointment.id === appointmentId
+            ? { ...appointment, outcomeStatus: null, executedMinutes: null }
+            : appointment,
+        ),
+      );
+    },
+    [db],
+  );
+
   const updateSettings = useCallback(
     async (settings: ProductivitySettings) => {
       await saveProductivitySettings(db, settings);
@@ -158,6 +174,7 @@ export function AppointmentsProvider({ children }: PropsWithChildren) {
         updateAppointment: editAppointment,
         deleteAppointment: removeAppointment,
         updateAppointmentOutcome: saveAppointmentOutcome,
+        reopenAppointment,
         productivitySettings,
         updateProductivitySettings: updateSettings,
         reloadAppointments,

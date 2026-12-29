@@ -14,20 +14,10 @@ import { useTodos } from '../providers/TodosProvider';
 import { styles } from '../styles/insights.styles';
 import { AppointmentOutcomeModal } from './home/AppointmentOutcomeModal';
 import { AppointmentReviewList } from './home/AppointmentReviewList';
+import { formatDuration } from './home/formatters';
 import { TodoHistoryDashboard } from './insights/TodoHistoryDashboard';
 import { Panel } from './ui/Panel';
 import { SegmentBar } from './ui/SegmentBar';
-
-function formatDuration(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-  if (hours === 0) {
-    return `${remainingMinutes} min`;
-  }
-  return remainingMinutes === 0
-    ? `${hours} h`
-    : `${hours} h ${remainingMinutes} min`;
-}
 
 export function InsightsScreen() {
   const {

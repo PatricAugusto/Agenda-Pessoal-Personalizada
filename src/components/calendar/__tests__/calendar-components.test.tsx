@@ -33,6 +33,7 @@ beforeEach(() => {
     updateAppointment: jest.fn(),
     deleteAppointment: jest.fn(),
     updateAppointmentOutcome: jest.fn(),
+    reopenAppointment: jest.fn(),
     productivitySettings: { maxDailyMinutes: 360, maxMeetings: 3 },
     updateProductivitySettings: jest.fn(),
     reloadAppointments: jest.fn(),
@@ -104,6 +105,74 @@ describe('WeekCalendar', () => {
 });
 
 describe('SelectedDayAgenda', () => {
+  it('reopens a completed appointment', async () => {
+    const appointment = makeAppointment({
+      date: todayKey,
+      outcomeStatus: 'completed',
+      executedMinutes: 60,
+    });
+    const reopenAppointment = jest.fn().mockResolvedValue(undefined);
+    mockUseAppointments.mockReturnValue({
+      ...mockUseAppointments(),
+      reopenAppointment,
+    });
+    await render(
+      <SelectedDayAgenda
+        date={selectedDate}
+        appointments={[appointment]}
+        isLoading={false}
+        loadError={null}
+        onRetry={jest.fn()}
+      />,
+    );
+
+    await fireEvent.press(
+      screen.getByRole('button', {
+        name: 'Revisão de planejamento, 09:00, concluído',
+      }),
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Reabrir Revisão de planejamento' }),
+    );
+
+    expect(reopenAppointment).toHaveBeenCalledWith(appointment.id);
+  });
+
+  it('completes the appointment with its planned minutes', async () => {
+    const appointment = makeAppointment({
+      date: todayKey,
+      time: '09:30',
+      endTime: '10:15',
+    });
+    const updateAppointmentOutcome = jest.fn().mockResolvedValue(undefined);
+    mockUseAppointments.mockReturnValue({
+      ...mockUseAppointments(),
+      updateAppointmentOutcome,
+    });
+    await render(
+      <SelectedDayAgenda
+        date={selectedDate}
+        appointments={[appointment]}
+        isLoading={false}
+        loadError={null}
+        onRetry={jest.fn()}
+      />,
+    );
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Revisão de planejamento, 09:30' }),
+    );
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'Concluir Revisão de planejamento' }),
+    );
+
+    expect(updateAppointmentOutcome).toHaveBeenCalledWith(
+      appointment.id,
+      'completed',
+      45,
+    );
+  });
+
   it('shows the start and end times and starts focus for the selected appointment', async () => {
     const appointment = makeAppointment({
       date: todayKey,

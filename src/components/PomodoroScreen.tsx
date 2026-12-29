@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArkaSigil } from './ArkaSigil';
+import { FocusConclusionPrompt } from './pomodoro/FocusConclusionPrompt';
 import { BlockButton } from './ui/BlockButton';
 import { HazardStripes } from './ui/HazardStripes';
 import { Panel } from './ui/Panel';
@@ -283,6 +284,8 @@ export function PomodoroScreen() {
         {completionText ? (
           <Text style={styles.completionMessage}>{completionText}</Text>
         ) : null}
+
+        <FocusConclusionPrompt />
 
         <View style={styles.controls}>
           <Pressable

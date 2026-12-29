@@ -275,6 +275,21 @@ export async function updateAppointmentOutcome(
   }
 }
 
+export async function clearAppointmentOutcome(
+  db: SQLiteDatabase,
+  appointmentId: string,
+) {
+  const result = await db.runAsync(
+    `UPDATE appointments
+     SET outcome_status = NULL, executed_minutes = NULL
+     WHERE id = ?`,
+    appointmentId,
+  );
+  if (result.changes === 0) {
+    throw new Error('O compromisso não foi encontrado.');
+  }
+}
+
 export async function getProductivitySettings(db: SQLiteDatabase) {
   const settings = await db.getFirstAsync<ProductivitySettings>(
     `SELECT max_daily_minutes AS maxDailyMinutes, max_meetings AS maxMeetings

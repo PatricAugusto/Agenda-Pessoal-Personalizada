@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
+import { findNextAppointment } from '../lib/appointmentSchedule';
 import { formatDateKey, type Appointment } from '../lib/appointments';
 import { useAppointments } from '../providers/AppointmentsProvider';
 import { usePager } from '../providers/PagerProvider';
@@ -78,12 +79,7 @@ export function WelcomeScreen() {
   const todayAppointments = appointments.filter(
     (appointment) => appointment.date === todayKey,
   );
-  const nextAppointment = todayAppointments
-    .filter(
-      (appointment) =>
-        (appointment.endTime ?? appointment.time) >= currentTime,
-    )
-    .sort((first, second) => first.time.localeCompare(second.time))[0];
+  const nextAppointment = findNextAppointment(appointments, now);
   const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(
     now,
   );

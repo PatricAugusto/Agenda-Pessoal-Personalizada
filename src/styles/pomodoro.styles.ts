@@ -65,6 +65,24 @@ export const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 19,
   },
+  conclusionPrompt: {
+    marginTop: 16,
+  },
+  conclusionQuestion: {
+    marginBottom: 10,
+    color: colors.text,
+    fontFamily: fonts.monoBold,
+    fontSize: 14,
+  },
+  dismissButton: {
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dismissText: {
+    ...label,
+    color: colors.textMuted,
+  },
   controls: {
     flexDirection: 'row',
     gap: 8,

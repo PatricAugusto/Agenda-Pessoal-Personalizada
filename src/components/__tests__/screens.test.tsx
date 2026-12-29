@@ -90,6 +90,7 @@ beforeEach(() => {
     updateAppointment,
     deleteAppointment,
     updateAppointmentOutcome,
+    reopenAppointment: jest.fn(),
     productivitySettings: { maxDailyMinutes: 360, maxMeetings: 3 },
     updateProductivitySettings,
     reloadAppointments,
@@ -333,6 +334,7 @@ describe('InsightsScreen', () => {
       updateAppointment,
       deleteAppointment,
       updateAppointmentOutcome,
+    reopenAppointment: jest.fn(),
       productivitySettings: { maxDailyMinutes: 360, maxMeetings: 3 },
       updateProductivitySettings,
       reloadAppointments,
@@ -364,6 +366,31 @@ describe('InsightsScreen', () => {
 });
 
 describe('PomodoroScreen', () => {
+  it('offers to conclude the focused appointment during the break', async () => {
+    const appointment = makeAppointment();
+    mockUseAppointments.mockReturnValue({
+      ...mockUseAppointments(),
+      appointments: [appointment],
+    });
+    mockUsePomodoro.mockReturnValue({
+      ...defaultPomodoroState,
+      phase: 'break',
+      completedFocusSessions: 1,
+      target: { id: appointment.id, title: appointment.title },
+    });
+    await render(<PomodoroScreen />);
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: `Concluir ${appointment.title}` }),
+    );
+
+    expect(updateAppointmentOutcome).toHaveBeenCalledWith(
+      appointment.id,
+      'completed',
+      60,
+    );
+  });
+
   it('renders the configured timer and connects the focus and reset controls', async () => {
     await render(<PomodoroScreen />);
 

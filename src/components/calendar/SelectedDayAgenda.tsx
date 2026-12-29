@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { Pencil, Timer, Trash2 } from 'lucide-react-native';
+import { CircleCheck, Pencil, RotateCcw, Timer, Trash2 } from 'lucide-react-native';
 import { Alert, Platform, Pressable, Text, View } from 'react-native';
+import { useAppointmentCompletion } from '../../hooks/useAppointmentCompletion';
 import type { Appointment } from '../../lib/appointments';
 import { useAppointments } from '../../providers/AppointmentsProvider';
 import { usePager } from '../../providers/PagerProvider';
@@ -24,6 +25,7 @@ export function SelectedDayAgenda({
   onRetry: () => void;
 }) {
   const { deleteAppointment } = useAppointments();
+  const { pendingId, complete, reopen } = useAppointmentCompletion();
   const { startFocus, isSettingsLoading } = usePomodoro();
   const { goToPage } = usePager();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -50,6 +52,14 @@ export function SelectedDayAgenda({
       }
     } finally {
       setDeletingId(null);
+    }
+  }
+
+  async function toggleCompletion(appointment: Appointment) {
+    const isCompleted = appointment.outcomeStatus === 'completed';
+    const succeeded = await (isCompleted ? reopen : complete)(appointment);
+    if (succeeded) {
+      setOpenId(null);
     }
   }
 
@@ -93,12 +103,15 @@ export function SelectedDayAgenda({
       ) : (
         dayAppointments.map((appointment) => {
           const isOpen = openId === appointment.id;
+          const isCompleted = appointment.outcomeStatus === 'completed';
+          const isPending = pendingId === appointment.id;
+          const CompletionIcon = isCompleted ? RotateCcw : CircleCheck;
 
           return (
             <View key={appointment.id}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`${appointment.title}, ${appointment.time}`}
+                accessibilityLabel={`${appointment.title}, ${appointment.time}${isCompleted ? ', concluído' : ''}`}
                 accessibilityState={{ expanded: isOpen }}
                 onPress={() => setOpenId(isOpen ? null : appointment.id)}
                 style={({ pressed }) => [
@@ -113,9 +126,21 @@ export function SelectedDayAgenda({
                   ) : null}
                 </View>
                 <View style={styles.appointmentDetails}>
-                  <Text numberOfLines={2} style={styles.appointmentTitle}>
+                  <Text
+                    numberOfLines={2}
+                    style={[
+                      styles.appointmentTitle,
+                      isCompleted && styles.completedTitle,
+                    ]}
+                  >
                     {appointment.title}
                   </Text>
+                  {isCompleted ? (
+                    <View style={styles.completedBadge}>
+                      <CircleCheck color={colors.accent} size={12} />
+                      <Text style={styles.completedBadgeText}>Concluído</Text>
+                    </View>
+                  ) : null}
                   {appointment.notes ? (
                     <Text numberOfLines={2} style={styles.appointmentNotes}>
                       {appointment.notes}
@@ -125,6 +150,23 @@ export function SelectedDayAgenda({
               </Pressable>
               {isOpen ? (
                 <View style={styles.appointmentActions}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${isCompleted ? 'Reabrir' : 'Concluir'} ${appointment.title}`}
+                    accessibilityState={{ disabled: isPending }}
+                    disabled={isPending}
+                    onPress={() => void toggleCompletion(appointment)}
+                    style={[
+                      styles.action,
+                      styles.completeAction,
+                      isPending && styles.disabled,
+                    ]}
+                  >
+                    <CompletionIcon color={colors.accent} size={16} />
+                    <Text style={styles.completeText}>
+                      {isCompleted ? 'Reabrir' : 'Concluir'}
+                    </Text>
+                  </Pressable>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Iniciar foco para ${appointment.title}`}

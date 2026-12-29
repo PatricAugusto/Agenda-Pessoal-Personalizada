@@ -23,6 +23,30 @@ npx expo install --fix      # fix incompatible package versions
 
 Run lint and typecheck before declaring any task done.
 
+## Architecture
+
+Dependencies point inward: UI → hooks/providers → `lib`. Inner layers never import outer ones.
+
+| Layer | Folder | Responsibility |
+| --- | --- | --- |
+| Domain and data | `src/lib/` | Business rules as pure functions, and SQLite access. No React and no UI. |
+| State | `src/providers/` | Holds app state and persists it through `lib`. Components never touch the database directly. |
+| Shared logic | `src/hooks/` | Use cases shared by more than one component, including pending state and error feedback. |
+| Interface | `src/components/`, `src/app/` | Rendering and user interaction only. Business rules live in `lib`. |
+| Presentation | `src/styles/`, `src/theme/` | Styles per screen and shared tokens. No hardcoded colors or fonts in components. |
+
+## Clean Code
+
+- One responsibility per function, component and file. Extract a component when a screen grows a self-contained block.
+- Reuse before writing: check `lib`, `hooks` and `components/ui` for existing behavior.
+- Names in code are in English and say what the thing does. User-facing text is in Portuguese (pt-BR).
+- Comments are in Portuguese and explain why, not what.
+- No `any`. Handle async errors and show the user a message when an action fails.
+- Keep changes scoped to the request. No speculative abstractions or new dependencies without need.
+- New business rules and user flows come with tests in the nearest `__tests__/` folder.
+- Buttons and inputs have `accessibilityRole` and, when the visible text is not enough, `accessibilityLabel`.
+- Update `README.md` when user-visible behavior changes.
+
 ## Navigation & Routing
 
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.

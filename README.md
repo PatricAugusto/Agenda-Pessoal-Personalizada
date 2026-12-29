@@ -41,6 +41,8 @@ Aplicativo mobile pessoal em React Native com Expo, TypeScript e Expo Router. O 
 - O Pomodoro começa com sessões de foco de 25 minutos e pausas de 5 minutos; personalize as durações na própria tela e elas ficam salvas localmente.
 - O tempo de foco pode ser configurado entre 1 e 180 minutos, e a pausa entre 1 e 60 minutos. Alterações não interrompem um intervalo em andamento e passam a valer no próximo intervalo.
 - Toque em um compromisso e escolha **Focar** para iniciar o foco vinculado a ele.
+- **Concluir** fecha o compromisso com o tempo planejado; **Reabrir** desfaz. Ao terminar um foco vinculado, o app pergunta durante a pausa se o compromisso foi concluído.
+- O próximo compromisso da tela inicial ignora os que já foram revisados.
 - Durante um intervalo de foco, **Ativar selo** abre o Modo Selo de Proteção: uma tela preta com faixas de alerta, o timer, o compromisso vinculado e a marca animada. Sair manualmente exige confirmação; o selo termina automaticamente com o intervalo.
 - O Selo de Proteção não bloqueia notificações do sistema. Para silenciá-las, ative **Não Perturbe** nas configurações do aparelho.
 - Cores e fontes ficam centralizadas em `src/theme/`; os componentes visuais compartilhados, em `src/components/ui/`.
@@ -89,7 +91,7 @@ Se a rede local bloquear a conexão, inicie com `npx expo start --tunnel`.
 
 ## Gerar APK Android
 
-O perfil `preview` do EAS gera um APK instalável diretamente no aparelho. Esta versão é a **1.3.0** (`versionCode` Android **6**). O projeto já está vinculado ao EAS e o identificador Android é `com.agendapessoal.personalizada`; mantenha ambos estáveis para que futuras atualizações sejam reconhecidas como o mesmo aplicativo.
+O perfil `preview` do EAS gera um APK instalável diretamente no aparelho. Esta versão é a **1.4.0** (`versionCode` Android **7**). O projeto já está vinculado ao EAS e o identificador Android é `com.agendapessoal.personalizada`; mantenha ambos estáveis para que futuras atualizações sejam reconhecidas como o mesmo aplicativo.
 
 1. Abra o PowerShell na pasta do projeto e confirme que está conectado à sua conta Expo:
 

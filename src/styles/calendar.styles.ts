@@ -245,6 +245,7 @@ export const styles = StyleSheet.create({
   },
   appointmentActions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
     paddingVertical: 10,
   },
@@ -258,6 +259,33 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderWidth: 1,
     borderColor: colors.lineStrong,
+  },
+  completeAction: {
+    flexBasis: '100%',
+    borderColor: colors.accent,
+    backgroundColor: colors.accentWash,
+  },
+  completeText: {
+    color: colors.accent,
+    fontFamily: fonts.monoBold,
+    fontSize: 12,
+    textTransform: 'uppercase',
+  },
+  completedTitle: {
+    color: colors.textMuted,
+    textDecorationLine: 'line-through',
+  },
+  completedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 4,
+  },
+  completedBadgeText: {
+    color: colors.accent,
+    fontFamily: fonts.mono,
+    fontSize: 10,
+    textTransform: 'uppercase',
   },
   focusAction: {
     borderColor: colors.accent,
